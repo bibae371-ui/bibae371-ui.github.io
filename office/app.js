@@ -380,7 +380,7 @@
         delta + '<span class="cmp">어제 확정 <b>' + num(c.yesterday) + '</b></span></div>' +
         '<div class="track"><i style="width:' + ratio + '%"></i></div>' +
         '<div class="cap"><span>' + (has ? (c.todayAt ? c.todayAt + ' 기준' : '오늘') : '오늘 미집계') +
-        ' · 어제의 ' + ratio + '%</span><span>' + esc(c.note || '') + '</span></div>' +
+        (c.yesterday ? ' · 어제의 ' + ratio + '%' : '') + '</span><span>' + esc(c.note || '') + '</span></div>' +
         '</article>';
     }).join('');
 
