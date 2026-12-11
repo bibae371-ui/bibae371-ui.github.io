@@ -315,8 +315,8 @@
     "Oração & Paz"
    ],
    "bubble": "주간 업로드 정지",
-   "status": "ok",
-   "progress": 80,
+   "status": "wait",
+   "progress": 10,
    "updated": "22:20",
    "tasks": [
     {
