@@ -308,6 +308,38 @@
     color:var(--ink);
   }
 
+  /* ---------- 토스·카카오 배너 ---------- */
+  .toss-wrap{padding:12px 14px 4px;max-width:1120px;margin:0 auto;display:grid;gap:8px}
+  .toss-banner,.kakao-banner{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px 14px;border-radius:12px;
+    text-decoration:none;
+    transition:transform .12s ease,box-shadow .12s ease;
+  }
+  .toss-banner{
+    background:linear-gradient(135deg,#0064FF 0%,#1B7BFF 100%);
+    color:#fff;
+    box-shadow:0 4px 12px rgba(0,100,255,.18);
+  }
+  .kakao-banner{
+    background:linear-gradient(135deg,#FEE500 0%,#FFD900 100%);
+    color:#191919;
+    box-shadow:0 4px 12px rgba(254,229,0,.25);
+  }
+  .toss-banner:active,.kakao-banner:active{transform:scale(.99)}
+  .toss-banner .tb-left,.kakao-banner .tb-left{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .toss-banner .tb-title,.kakao-banner .tb-title{font-size:14.5px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+  .toss-banner .tb-sub{font-size:11.5px;font-weight:500;color:rgba(255,255,255,.88);line-height:1.35}
+  .kakao-banner .tb-sub{font-size:11.5px;font-weight:600;color:rgba(25,25,25,.75);line-height:1.35}
+  .toss-banner .tb-cta{
+    flex:0 0 auto;padding:6px 11px;border-radius:999px;
+    background:rgba(255,255,255,.18);font-size:12px;font-weight:700;white-space:nowrap;
+  }
+  .kakao-banner .tb-cta{
+    flex:0 0 auto;padding:6px 11px;border-radius:999px;
+    background:rgba(0,0,0,.09);font-size:12px;font-weight:800;white-space:nowrap;
+  }
+
   /* ---------- 푸터 ---------- */
   footer{
     margin-top:32px;
@@ -353,6 +385,30 @@
   </div>
 </header>
 
+<div class="toss-wrap">
+  <a class="toss-banner" href="https://toss.shopping/_m/bteDSetu" target="_blank" rel="noopener noreferrer sponsored">
+    <span class="tb-left">
+      <span class="tb-title">⚡ 토스쇼핑 오늘의 선착순 특가</span>
+      <span class="tb-sub">가격은 낮게 기준은 높게, 믿음직한 토스쇼핑</span>
+    </span>
+    <span class="tb-cta">보러가기 →</span>
+  </a>
+  <a class="kakao-banner" href="https://kko.to/KVlYHHLbq_" target="_blank" rel="noopener noreferrer sponsored">
+    <span class="tb-left">
+      <span class="tb-title">🍓 [수플린] 설향 딸기 특품 800g · 29,900원</span>
+      <span class="tb-sub">카카오 선물하기 후기 14,327건 · 무료배송</span>
+    </span>
+    <span class="tb-cta">보러가기 →</span>
+  </a>
+  <a class="kakao-banner" href="https://kko.to/nPJcQQse40" target="_blank" rel="noopener noreferrer sponsored">
+    <span class="tb-left">
+      <span class="tb-title">🍲 [하동관] 맑고 진한 곰탕 600g×5팩 · 35,000원</span>
+      <span class="tb-sub">카카오 선물하기 무료배송 · 쇼핑백 포함</span>
+    </span>
+    <span class="tb-cta">보러가기 →</span>
+  </a>
+</div>
+
 <div class="toolbar">
   <div class="wrap">
     <div class="search" id="search-box">
@@ -384,7 +440,7 @@
 <footer>
   <div class="wrap">
     <p class="notice">
-      <strong>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</strong>
+      <strong>이 포스팅은 쿠팡 파트너스 · 토스쇼핑 쉐어링크 · 선물하기 큐레이터 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</strong>
     </p>
     <p class="fine">
       상품 가격·재고·배송 정보는 실시간으로 변동될 수 있으며, 결제 시점의 최종 정보는 쿠팡 상품 페이지에서 확인해 주세요.
