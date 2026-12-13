@@ -378,6 +378,9 @@
 
 <header class="hero">
   <div class="wrap">
+    <p style="margin:0 0 8px;padding:6px 10px;border-radius:6px;background:#F1F3F6;color:#4E5968;font-size:11.5px;font-weight:600;line-height:1.45;">
+      이 페이지는 쿠팡 파트너스 · 토스쇼핑 쉐어링크 · 카카오 선물하기 큐레이터 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+    </p>
     <p class="kicker">당버지 핫딜</p>
     <h1>🛒 오늘의 쿠팡 실시간 핫딜</h1>
     <p class="sub">매일 자동 업데이트 · 가격은 실시간 변동될 수 있어요</p>
@@ -476,12 +479,16 @@
   }
 
   function priceHTML(p) {
+    if (!p || p <= 0) {
+      return '<p class="price"><span class="num" style="font-size:14px;color:#E52528">실시간 특가 보기 →</span></p>';
+    }
     return '<p class="price"><span class="num">' + nf.format(p || 0) + '</span><span class="won">원</span></p>';
   }
 
   function cardHTML(it) {
     var badges = "";
-    if (it.goldbox) badges += '<span class="badge gold">골드박스</span>';
+    if (it.curated) badges += '<span class="badge gold">실시간 핫딜</span>';
+    else if (it.goldbox) badges += '<span class="badge gold">골드박스</span>';
     if (it.isRocket) badges += '<span class="badge rocket">로켓배송</span>';
     if (it.isFreeShipping) badges += '<span class="badge free">무료배송</span>';
 
