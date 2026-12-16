@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0F">
+<title>당버지 MDD · 원금복구 · 물타기 계산기</title>
+<meta name="description" content="고점 대비 하락률(MDD)과 원금 본전 복구에 필요한 상승률, 물타기 평단가·본전 탈출 시뮬레이터를 실시간으로 계산하는 무료 웹 계산기">
+<meta property="og:title" content="당버지 MDD · 원금복구 · 물타기 계산기">
+<meta property="og:description" content="물렸으면 기도하지 말고 계산기부터 두드려라 — MDD, 원금복구 수익률, 물타기 평단가 계산기">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bibae371-ui.github.io/mdd/">
+<link rel="canonical" href="https://bibae371-ui.github.io/mdd/">
+<style>
+:root{
+  --bg:#0B0B0F; --panel:#15151D; --panel2:#1C1C27; --line:#2C2C3A;
+  --text:#F5F5F6; --muted:#A6A6B2; --green:#22C55E; --green2:#4ADE80;
+  --red:#EF4444; --red2:#F87171; --gold:#F5C451; --gold2:#FDE08A;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(1100px 460px at 50% -180px, rgba(34,197,94,.10), transparent 60%), var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;line-height:1.55;font-size:16px;word-break:keep-all}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 56px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0 2px;background:#0E0E15;border:1px solid var(--line);border-radius:14px;padding:5px;position:sticky;top:8px;z-index:20}
+.tabs a{text-decoration:none;text-align:center;font-size:14px;font-weight:900;color:var(--muted);padding:10px 4px;border-radius:10px;letter-spacing:-.2px}
+.tabs a.on{background:var(--green);color:#04140a}
+.tabs a:not(.on):active{background:var(--panel2)}
+header{padding:18px 0 8px}
+.brand{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--gold);font-weight:900;letter-spacing:.3px;border:1px solid rgba(245,196,81,.35);background:rgba(245,196,81,.07);padding:4px 10px;border-radius:999px}
+.brand .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+h1{font-size:26px;line-height:1.28;margin:12px 0 12px;font-weight:900;letter-spacing:-.7px}
+.savage{border-left:4px solid var(--green);background:linear-gradient(90deg,rgba(34,197,94,.16),rgba(34,197,94,0) 85%);padding:13px 14px;border-radius:0 12px 12px 0;font-size:18px;font-weight:800;line-height:1.45}
+.savage b{color:var(--green2)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px 16px;margin-top:14px}
+.sec-head{display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.sec-num{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:9px;background:var(--gold);color:#181300;font-weight:900;font-size:15px;padding:0 7px}
+.sec-title{font-size:19px;font-weight:900;letter-spacing:-.3px}
+.sec-desc{font-size:14px;color:var(--muted);margin:4px 0 8px;line-height:1.5}
+label.fld{display:block;font-size:14px;font-weight:800;color:#C9C9D4;margin:14px 0 7px}
+.unit-wrap{position:relative}
+.unit-wrap input{padding-right:44px}
+.unit{position:absolute;right:15px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;font-weight:800;pointer-events:none}
+input[type=text],input[type=number]{width:100%;height:56px;border-radius:14px;border:1px solid var(--line);background:#0D0D14;color:var(--text);font-size:20px;font-weight:800;padding:0 15px;outline:none;font-variant-numeric:tabular-nums}
+input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.sub-val{font-size:13px;color:var(--muted);margin-top:6px;min-height:18px;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:9px 16px;font-size:15px;font-weight:800;cursor:pointer;min-height:44px;line-height:1.2}
+.chip:active{transform:scale(.97)}
+.chip.on{background:var(--green);border-color:var(--green);color:#04140a}
+.chip.gold.on{background:var(--gold);border-color:var(--gold);color:#181300}
+.chip.red.on{background:var(--red);border-color:var(--red);color:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.range{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0}
+.range::-webkit-slider-runnable-track{height:9px;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--gold) 55%,var(--red))}
+.range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:5px solid var(--green);margin-top:-10.5px;box-shadow:0 2px 10px rgba(0,0,0,.6)}
+.range::-moz-range-track{height:9px;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--gold) 55%,var(--red))}
+.range::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:5px solid var(--green)}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.res-card{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;min-width:0}
+.res-label{font-size:13px;color:var(--muted);font-weight:800}
+.res-value{font-size:clamp(26px, 8.2vw, 34px);font-weight:900;letter-spacing:-.8px;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:4px}
+.res-value.big{font-size:clamp(32px, 10vw, 42px);letter-spacing:-1px}
+.res-sub{font-size:12.5px;color:var(--muted);margin-top:4px;font-weight:600;line-height:1.4}
+.red-t{color:var(--red2)} .green-t{color:var(--green2)} .gold-t{color:var(--gold)} .muted-t{color:var(--muted)}
+.cmp{margin-top:16px}
+.cmp-row{margin-top:10px}
+.cmp-top{display:flex;justify-content:space-between;font-size:14px;font-weight:800;margin-bottom:6px;color:#D4D4D8}
+.cmp-track{height:18px;border-radius:99px;background:#0D0D14;border:1px solid var(--line);overflow:hidden}
+.cmp-fill{height:100%;border-radius:99px;transition:width .25s ease}
+.cmp-fill.red{background:linear-gradient(90deg,#B91C1C,var(--red))}
+.cmp-fill.green{background:linear-gradient(90deg,#15803D,var(--green2))}
+.comment{margin-top:16px;background:rgba(245,196,81,.09);border:1px solid rgba(245,196,81,.32);border-radius:14px;padding:14px 15px;font-size:16px;font-weight:800;line-height:1.55;color:#FDE68A}
+.comment.green{background:rgba(34,197,94,.09);border-color:rgba(34,197,94,.32);color:#86EFAC}
+.kv{margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.kv-row{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;font-size:15px;border-bottom:1px solid var(--line);background:#111119}
+.kv-row:last-child{border-bottom:0}
+.kv-row span{color:var(--muted);font-weight:700}
+.kv-row b{font-weight:900;font-variant-numeric:tabular-nums;text-align:right}
+.seg{display:inline-flex;background:#0D0D14;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-top:8px}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font-weight:800;font-size:14px;padding:9px 14px;border-radius:9px;cursor:pointer;min-height:40px}
+.seg button.on{background:var(--green);color:#04140a}
+table.rec{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+table.rec th{font-size:13px;color:var(--muted);font-weight:800;text-align:right;padding:9px 6px;border-bottom:1px solid var(--line)}
+table.rec th:first-child,table.rec td:first-child{text-align:left}
+table.rec td{padding:12px 6px;font-size:17px;font-weight:900;text-align:right;border-bottom:1px solid rgba(44,44,58,.6)}
+table.rec td:first-child{color:var(--red2)}
+table.rec tr{cursor:pointer}
+table.rec tr.active td{background:rgba(239,68,68,.16);color:#FCA5A5}
+.note{font-size:13px;color:var(--muted);line-height:1.5;margin-top:12px}
+.cta{display:grid;gap:10px;margin-top:14px}
+.cta a{text-decoration:none;display:block;border-radius:16px;padding:16px 18px;font-weight:900;border:1px solid var(--line)}
+.cta-kakao{background:linear-gradient(135deg,#FEE500,#FFD43B);color:#1A1A00}
+.cta-kakao .t{font-size:18px;line-height:1.3}
+.cta-kakao .s{font-size:13.5px;font-weight:800;opacity:.8;margin-top:2px}
+.cta-hotdeal{background:var(--panel2);color:var(--gold);font-size:17px;text-align:center}
+.other{display:grid;gap:10px;margin-top:12px}
+.other a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--text);font-weight:900;font-size:16px;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:#111119}
+.other a span{color:var(--gold);font-size:18px}
+.disclaimer{margin-top:20px;font-size:13px;color:#7A7A88;line-height:1.5;text-align:center}
+@media (max-width:350px){.res-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="tabs" aria-label="계산기 3종">
+  <a class="on" href="/mdd/" aria-current="page">MDD·물타기</a>
+  <a href="/dividend/">월배당</a>
+  <a href="/compound/">복리</a>
+</nav>
+
+<header>
+  <div class="brand"><span class="dot"></span>당버지 계산기 ① · MDD</div>
+  <h1>당버지 MDD · 원금복구 · 물타기 계산기</h1>
+  <div class="savage">"물렸으면 기도하지 말고 <b>계산기부터 두드려라</b>"</div>
+</header>
+
+<section id="secMdd">
+  <div class="sec-head"><span class="sec-num">1</span><span class="sec-title">MDD &amp; 원금 복구 수익률</span></div>
+  <div class="sec-desc">고점(매수가) 대비 지금 얼마나 빠졌는지, 원금 본전까지 몇 % 올라야 하는지 바로 찍어준다</div>
+  <div class="row2">
+    <div>
+      <label class="fld" for="mddHigh">고점 (매수가)</label>
+      <div class="unit-wrap"><input id="mddHigh" type="text" inputmode="numeric" value="100,000" aria-label="고점 또는 매수가"><span class="unit">원</span></div>
+    </div>
+    <div>
+      <label class="fld" for="mddCur">현재가</label>
+      <div class="unit-wrap"><input id="mddCur" type="text" inputmode="numeric" value="50,000" aria-label="현재가"><span class="unit">원</span></div>
+    </div>
+  </div>
+
+  <label class="fld" for="mddSlider">하락률 슬라이더 <span id="mddDropLabel" class="red-t">-50%</span></label>
+  <input type="range" class="range" id="mddSlider" min="0" max="95" step="1" value="50" aria-label="하락률">
+  <div class="chips" id="mddQuick">
+    <button type="button" class="chip red" data-drop="10">-10%</button>
+    <button type="button" class="chip red" data-drop="20">-20%</button>
+    <button type="button" class="chip red" data-drop="30">-30%</button>
+    <button type="button" class="chip red" data-drop="50">-50%</button>
+    <button type="button" class="chip red" data-drop="70">-70%</button>
+    <button type="button" class="chip red" data-drop="80">-80%</button>
+  </div>
+
+  <div class="res-grid">
+    <div class="res-card">
+      <div class="res-label" id="mddLossLabel">현재 손실률 (MDD)</div>
+      <div class="res-value red-t" id="outMdd">-50.0%</div>
+      <div class="res-sub" id="outMddSub">고점 100,000원 → 현재 50,000원</div>
+    </div>
+    <div class="res-card">
+      <div class="res-label">원금 복구 필요 상승률</div>
+      <div class="res-value green-t" id="outRecover">+100.0%</div>
+      <div class="res-sub" id="outRecoverSub">×2.00배 올라야 본전 · +50,000원</div>
+    </div>
+  </div>
+
+  <div class="cmp">
+    <div class="cmp-row">
+      <div class="cmp-top"><span>지금까지 빠진 폭</span><b class="red-t" id="cmpLossTxt">-50.0%</b></div>
+      <div class="cmp-track"><div class="cmp-fill red" id="cmpLossBar" style="width:50%"></div></div>
+    </div>
+    <div class="cmp-row">
+      <div class="cmp-top"><span>본전까지 올라가야 하는 폭</span><b class="green-t" id="cmpRecoverTxt">+100.0%</b></div>
+      <div class="cmp-track"><div class="cmp-fill green" id="cmpRecoverBar" style="width:100%"></div></div>
+    </div>
+  </div>
+
+  <div class="comment" id="mddComment">반토막권이다. 본전까지 +100.0% — 두 배로 올라야 본전이다. 기도는 계산기 두드린 다음에 해라</div>
+</section>
+
+<section id="secAvg">
+  <div class="sec-head"><span class="sec-num">2</span><span class="sec-title">물타기 평단가 · 본전 탈출 시뮬레이터</span></div>
+  <div class="sec-desc">추가로 얼마를 더 사면 평단이 어디까지 내려오고, 본전까지 남은 상승률이 얼마로 줄어드는지 계산한다</div>
+
+  <div class="row2">
+    <div>
+      <label class="fld" for="avgQty">기존 보유 수량</label>
+      <div class="unit-wrap"><input id="avgQty" type="text" inputmode="numeric" value="100" aria-label="기존 보유 수량"><span class="unit">주</span></div>
+    </div>
+    <div>
+      <label class="fld" for="avgPrice">기존 평균 단가</label>
+      <div class="unit-wrap"><input id="avgPrice" type="text" inputmode="numeric" value="100,000" aria-label="기존 평균 단가"><span class="unit">원</span></div>
+    </div>
+  </div>
+
+  <label class="fld" for="addPrice">추가 매수 단가</label>
+  <div class="unit-wrap"><input id="addPrice" type="text" inputmode="numeric" value="50,000" aria-label="추가 매수 단가"><span class="unit">원</span></div>
+
+  <label class="fld" for="addValue" id="addValueLabel">추가 매수 금액</label>
+  <div class="unit-wrap"><input id="addValue" type="text" inputmode="numeric" value="5,000,000" aria-label="추가 매수 금액 또는 수량"><span class="unit" id="addValueUnit">원</span></div>
+  <div class="chips" id="addModeChips">
+    <button type="button" class="chip gold on" data-mode="amount">금액으로 계산</button>
+    <button type="button" class="chip gold" data-mode="qty">수량으로 계산</button>
+  </div>
+  <div class="sub-val" id="addLeftover"></div>
+
+  <label class="fld" for="avgCurrent">현재가</label>
+  <div class="unit-wrap"><input id="avgCurrent" type="text" inputmode="numeric" value="50,000" aria-label="현재가"><span class="unit">원</span></div>
+
+  <div class="res-grid">
+    <div class="res-card">
+      <div class="res-label">새 평균 단가</div>
+      <div class="res-value gold-t" id="outNewAvg">75,000원</div>
+      <div class="res-sub" id="outNewAvgSub">기존 100,000원 → 75,000원 (평단 -25.0%)</div>
+    </div>
+    <div class="res-card">
+      <div class="res-label">본전까지 남은 상승률</div>
+      <div class="res-value green-t" id="outAvgNeed">+50.0%</div>
+      <div class="res-sub" id="outAvgNeedSub">물타기 전 +100.0%</div>
+    </div>
+  </div>
+
+  <div class="kv">
+    <div class="kv-row"><span>총 투자 원금 (총 매입금액)</span><b id="outTotalCost">15,000,000원</b></div>
+    <div class="kv-row"><span>총 보유 수량</span><b id="outTotalQty">200주</b></div>
+    <div class="kv-row"><span>추가 매수 수량 · 실제 투입금</span><b id="outAddDetail">100주 · 5,000,000원</b></div>
+    <div class="kv-row"><span>현재 평가금액</span><b id="outEval">10,000,000원</b></div>
+    <div class="kv-row"><span>평가손익 · 수익률</span><b id="outPnl" class="red-t">-5,000,000원 · -33.3%</b></div>
+  </div>
+
+  <div class="comment" id="avgComment">평단 100,000원 → 75,000원. 본전까지 +100.0%에서 +50.0%로 낮아졌다. 대신 총 투자금이 15,000,000원으로 늘었다 — 물타기는 평단을 낮추는 게 아니라 판돈을 키우는 것이다</div>
+</section>
+
+<section id="secTable">
+  <div class="sec-head"><span class="sec-num">3</span><span class="sec-title">MDD 구간별 원금 복구표</span></div>
+  <div class="sec-desc">하락률이 커질수록 본전까지 필요한 상승률은 비선형으로 폭발한다 — 줄을 누르면 그 하락률로 위 계산기가 돌아간다</div>
+  <table class="rec" id="mddTable">
+    <thead><tr><th>하락률</th><th>본전까지 필요 상승률</th><th>필요 배수</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="note">예) −50%에서 원금을 회복하려면 +100%, 즉 두 배가 되어야 한다. −80%는 +400%, 다섯 배다</div>
+</section>
+
+<div class="cta">
+  <a class="cta-kakao" href="https://open.kakao.com/o/gYlIL30i" target="_blank" rel="noopener">
+    <div class="t">💬 오픈카톡방 들어가기</div>
+    <div class="s">매일 100명 넘게 챙겨가는 현금·꿀통 단톡방</div>
+  </a>
+  <a class="cta-hotdeal" href="https://bibae371-ui.github.io/hotdeal/" target="_blank" rel="noopener">🔥 실시간 핫딜 구경하기 →</a>
+</div>
+
+<section>
+  <div class="sec-title" style="font-size:17px">다른 계산기로 바로 가기</div>
+  <div class="other">
+    <a href="/dividend/">② 월배당 ETF 배분 · 건보료 계산기 <span>→</span></a>
+    <a href="/compound/">③ 복리 · 72법칙 · 적립식 계산기 <span>→</span></a>
+  </div>
+</section>
+
+<div class="disclaimer">본 계산기는 시뮬레이션 도구이며 투자 판단과 책임은 본인에게 있습니다</div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var parseNum = function(v){
+    var n = Number(String(v == null ? '' : v).replace(/[^0-9.]/g, ''));
+    return isFinite(n) ? n : 0;
+  };
+  var fmtInt = function(n){ return Math.round(n).toLocaleString('ko-KR'); };
+  var reComma = function(v){
+    var raw = String(v == null ? '' : v).replace(/[^0-9]/g, '');
+    return raw ? Number(raw).toLocaleString('ko-KR') : '';
+  };
+
+  /* ===== CORE START ===== */
+  function mddRecoverPct(dropPct){
+    if (dropPct >= 100) return Infinity;
+    if (dropPct <= 0) return 0;
+    return (1 / (1 - dropPct / 100) - 1) * 100;
+  }
+  function calcMdd(high, current){
+    if (!(high > 0) || !(current > 0)) return { valid: false };
+    var inProfit = current >= high;
+    var changePct = (current / high - 1) * 100;
+    var dropPct = inProfit ? 0 : (1 - current / high) * 100;
+    var recoverPct = inProfit ? 0 : (high / current - 1) * 100;
+    var factor = inProfit ? 1 : high / current;
+    var needMoney = Math.max(0, high - current);
+    return { valid: true, high: high, current: current, changePct: changePct, inProfit: inProfit, dropPct: dropPct, recoverPct: recoverPct, factor: factor, needMoney: needMoney };
+  }
+  function calcAveraging(qty, avgPrice, addPrice, addValue, mode, current){
+    qty = Math.max(0, qty || 0);
+    avgPrice = Math.max(0, avgPrice || 0);
+    addPrice = Math.max(0, addPrice || 0);
+    addValue = Math.max(0, addValue || 0);
+    current = Math.max(0, current || 0);
+    var addQty = 0, addSpent = 0, leftover = 0;
+    if (mode === 'amount') {
+      if (addPrice > 0) {
+        addQty = Math.floor(addValue / addPrice);
+        addSpent = addQty * addPrice;
+        leftover = addValue - addSpent;
+      }
+    } else {
+      addQty = Math.floor(addValue);
+      addSpent = addQty * addPrice;
+    }
+    var totalQty = qty + addQty;
+    var totalCost = qty * avgPrice + addSpent;
+    var newAvg = totalQty > 0 ? totalCost / totalQty : 0;
+    var beforeNeed = (avgPrice > 0 && current > 0) ? (avgPrice / current - 1) * 100 : null;
+    var afterNeed = (newAvg > 0 && current > 0) ? (newAvg / current - 1) * 100 : null;
+    var evalValue = totalQty * current;
+    var pnl = evalValue - totalCost;
+    var pnlPct = totalCost > 0 ? (evalValue / totalCost - 1) * 100 : 0;
+    return { qty: qty, avgPrice: avgPrice, addPrice: addPrice, addQty: addQty, addSpent: addSpent, leftover: leftover, totalQty: totalQty, totalCost: totalCost, newAvg: newAvg, beforeNeed: beforeNeed, afterNeed: afterNeed, evalValue: evalValue, pnl: pnl, pnlPct: pnlPct, current: current };
+  }
+  function mddComment(dropPct, inProfit){
+    if (inProfit) return { text: '이미 고점을 넘겼다. 남들이 물려서 계산기 두드리는 동안 너는 다음 고점을 찍어라', tone: 'green' };
+    var r = mddRecoverPct(dropPct);
+    var rt = !isFinite(r) ? '∞' : (r >= 1000 ? fmtInt(r) : r.toFixed(1));
+    if (dropPct < 0.05) return { text: '아직 물린 것도 아니다. 지금부터 고점 대비 −10%, −30%, −50% 숫자를 미리 찍어둬라', tone: 'green' };
+    if (dropPct < 15) return { text: '눈곱만큼 빠졌다. 본전까지 +' + rt + '%면 금방 돌아온다. 겁먹을 구간 아니다', tone: 'green' };
+    if (dropPct < 30) return { text: '물린 게 맞다. 본전까지 +' + rt + '%. 여기서부터는 감정이 아니라 계산기 숫자로 판단해라', tone: 'neutral' };
+    if (dropPct < 45) return { text: '−30% 구간은 반토막의 전단계. 본전까지 +' + rt + '% — 1.5배는 올라야 본전이다', tone: 'neutral' };
+    if (dropPct < 60) return { text: '반토막권이다. 본전까지 +' + rt + '% — 두 배로 올라야 본전이다. 기도는 계산기 두드린 다음에 해라', tone: 'neutral' };
+    if (dropPct < 75) return { text: '−70%권이면 본전까지 +' + rt + '%. 물타기 전에 추가 자금 버틸 수 있는지부터 계산해라', tone: 'neutral' };
+    if (dropPct < 85) return { text: '−80%권이면 본전까지 +' + rt + '%. 여기서 물타기는 도박이 아니라 생존 계산이다', tone: 'neutral' };
+    return { text: '−' + dropPct.toFixed(0) + '%면 본전까지 +' + rt + '%. 본전 기대는 접고 남은 현금으로 다시 세팅해라', tone: 'neutral' };
+  }
+  function avgComment(r){
+    if (!(r && r.totalQty > 0)) return { text: '보유 수량과 단가를 입력해라', tone: 'neutral' };
+    if (r.addQty <= 0) return { text: '추가 매수 금액이 1주 가격보다 작다 — 한 주도 못 산다. 금액을 키우거나 단가를 다시 확인해라', tone: 'neutral' };
+    var fmtNeed = function(v){
+      if (v == null) return '—';
+      return v >= 0 ? '+' + v.toFixed(1) + '%' : '이미 수익 ' + Math.abs(v).toFixed(1) + '%';
+    };
+    if (r.beforeNeed != null && r.afterNeed != null && r.afterNeed > r.beforeNeed + 0.000001) {
+      return { text: '비싸게 더 샀다 — 평단이 ' + fmtInt(r.avgPrice) + '원에서 ' + fmtInt(r.newAvg) + '원으로 오히려 올라갔다. 이건 물타기가 아니라 불타기다', tone: 'neutral' };
+    }
+    return { text: '평단 ' + fmtInt(r.avgPrice) + '원 → ' + fmtInt(r.newAvg) + '원. 본전까지 ' + fmtNeed(r.beforeNeed) + '에서 ' + fmtNeed(r.afterNeed) + '로 낮아졌다. 대신 총 투자금이 ' + fmtInt(r.totalCost) + '원으로 늘었다 — 물타기는 평단을 낮추는 게 아니라 판돈을 키우는 것이다', tone: 'green' };
+  }
+  function mddTableRows(){
+    var rows = [];
+    for (var d = 10; d <= 90; d += 10) {
+      rows.push({ drop: d, recover: mddRecoverPct(d), factor: 1 / (1 - d / 100) });
+    }
+    return rows;
+  }
+  /* ===== CORE END ===== */
+
+  var state = { high: 100000, current: 50000, lastDrop: 50 };
+  var avgState = { mode: 'amount' };
+
+  function dropOf(high, current){
+    if (high > 0 && current > 0 && current < high) return (1 - current / high) * 100;
+    return 0;
+  }
+
+  // ---- table ----
+  (function buildTable(){
+    var tbody = document.querySelector('#mddTable tbody');
+    mddTableRows().forEach(function(row){
+      var tr = document.createElement('tr');
+      tr.dataset.drop = String(row.drop);
+      tr.innerHTML = '<td>-' + row.drop + '%</td><td>+' + row.recover.toFixed(1) + '%</td><td>×' + row.factor.toFixed(2) + '</td>';
+      tr.addEventListener('click', function(){ applyDrop(row.drop, true); });
+      tbody.appendChild(tr);
+    });
+  })();
+
+  function highlightRow(dropPct){
+    var trs = document.querySelectorAll('#mddTable tbody tr');
+    var bestTr = null, bestDiff = Infinity;
+    Array.prototype.forEach.call(trs, function(tr){
+      tr.classList.remove('active');
+      if (dropPct != null) {
+        var diff = Math.abs(Number(tr.dataset.drop) - dropPct);
+        if (diff < bestDiff) { bestDiff = diff; bestTr = tr; }
+      }
+    });
+    if (bestTr && bestDiff <= 5.0) bestTr.classList.add('active');
+  }
+
+  function renderMdd(){
+    var high = state.high, cur = state.current;
+    var r = calcMdd(high, cur);
+    if (!r.valid) {
+      $('outMdd').textContent = '—';
+      $('outMdd').className = 'res-value muted-t';
+      $('outRecover').textContent = '—';
+      $('outRecover').className = 'res-value muted-t';
+      $('outMddSub').textContent = '고점과 현재가를 입력해라';
+      $('outRecoverSub').textContent = '—';
+      $('cmpLossBar').style.width = '0%';
+      $('cmpRecoverBar').style.width = '0%';
+      $('cmpLossTxt').textContent = '—';
+      $('cmpRecoverTxt').textContent = '—';
+      $('mddComment').textContent = '고점과 현재가를 입력해라';
+      $('mddComment').className = 'comment';
+      $('mddDropLabel').textContent = '-0%';
+      highlightRow(null);
+      return;
+    }
+    state.lastDrop = dropOf(high, cur);
+
+    var lossEl = $('outMdd');
+    if (r.inProfit) {
+      lossEl.textContent = '+' + r.changePct.toFixed(1) + '%';
+      lossEl.className = 'res-value green-t';
+      $('mddLossLabel').textContent = '현재 수익률 (본전 이상)';
+    } else {
+      lossEl.textContent = '-' + r.dropPct.toFixed(1) + '%';
+      lossEl.className = 'res-value red-t';
+      $('mddLossLabel').textContent = '현재 손실률 (MDD)';
+    }
+    $('outMddSub').textContent = '고점 ' + fmtInt(high) + '원 → 현재 ' + fmtInt(cur) + '원';
+
+    var recEl = $('outRecover');
+    if (r.inProfit) {
+      recEl.textContent = '본전 이상';
+      recEl.className = 'res-value green-t';
+      $('outRecoverSub').textContent = '이미 수익권 — 아래 물타기 계산을 보자';
+    } else {
+      recEl.textContent = '+' + r.recoverPct.toFixed(1) + '%';
+      recEl.className = 'res-value green-t';
+      $('outRecoverSub').textContent = '×' + r.factor.toFixed(2) + '배 올라야 본전 · +' + fmtInt(r.needMoney) + '원';
+    }
+
+    var lossV = r.inProfit ? 0 : r.dropPct;
+    var recV = r.inProfit ? 0 : r.recoverPct;
+    var maxV = Math.max(lossV, recV, 0.0001);
+    $('cmpLossBar').style.width = Math.min(100, lossV / maxV * 100) + '%';
+    $('cmpRecoverBar').style.width = Math.min(100, recV / maxV * 100) + '%';
+    $('cmpLossTxt').textContent = '-' + lossV.toFixed(1) + '%';
+    $('cmpRecoverTxt').textContent = r.inProfit ? '0.0% (본전 이상)' : '+' + recV.toFixed(1) + '%';
+
+    var sliderVal = Math.max(0, Math.min(95, Math.round(lossV)));
+    $('mddSlider').value = sliderVal;
+    var lblNum = Math.round(lossV * 10) / 10;
+    $('mddDropLabel').textContent = '-' + (lblNum % 1 === 0 ? lblNum.toFixed(0) : lblNum.toFixed(1)) + '%';
+
+    Array.prototype.forEach.call(document.querySelectorAll('#mddQuick .chip'), function(b){
+      b.classList.toggle('on', Math.abs(Number(b.dataset.drop) - lossV) < 0.05);
+    });
+
+    var c = mddComment(lossV, r.inProfit);
+    $('mddComment').textContent = c.text;
+    $('mddComment').className = 'comment' + (c.tone === 'green' ? ' green' : '');
+
+    highlightRow(lossV);
+  }
+
+  function applyDrop(d, scroll){
+    if (!(state.high > 0)) return;
+    state.current = state.high * (1 - d / 100);
+    state.lastDrop = d;
+    $('mddCur').value = fmtInt(state.current);
+    renderMdd();
+    if (scroll && $('secMdd').scrollIntoView) $('secMdd').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  $('mddHigh').addEventListener('input', function(){
+    this.value = reComma(this.value);
+    var v = parseNum(this.value);
+    if (v > 0) {
+      state.high = v;
+      if (state.lastDrop > 0) {
+        state.current = v * (1 - state.lastDrop / 100);
+        $('mddCur').value = fmtInt(state.current);
+      }
+    } else {
+      state.high = 0;
+    }
+    renderMdd();
+  });
+  $('mddCur').addEventListener('input', function(){
+    this.value = reComma(this.value);
+    state.current = parseNum(this.value);
+    renderMdd();
+  });
+  $('mddSlider').addEventListener('input', function(){ applyDrop(Number(this.value), false); });
+  Array.prototype.forEach.call(document.querySelectorAll('#mddQuick .chip'), function(b){
+    b.addEventListener('click', function(){ applyDrop(Number(b.dataset.drop), false); });
+  });
+
+  // ---- averaging ----
+  function needText(v){
+    if (v == null) return '—';
+    return v >= 0 ? '+' + v.toFixed(1) + '%' : '이미 수익 ' + Math.abs(v).toFixed(1) + '%';
+  }
+
+  function renderAvg(){
+    var qty = parseNum($('avgQty').value);
+    var avgPrice = parseNum($('avgPrice').value);
+    var addPrice = parseNum($('addPrice').value);
+    var addValue = parseNum($('addValue').value);
+    var current = parseNum($('avgCurrent').value);
+    var r = calcAveraging(qty, avgPrice, addPrice, addValue, avgState.mode, current);
+
+    $('outNewAvg').textContent = r.newAvg > 0 ? fmtInt(r.newAvg) + '원' : '—';
+    if (r.newAvg > 0 && r.avgPrice > 0) {
+      var diffPct = (r.newAvg / r.avgPrice - 1) * 100;
+      $('outNewAvgSub').textContent = '기존 ' + fmtInt(r.avgPrice) + '원 → ' + fmtInt(r.newAvg) + '원 (평단 ' + (diffPct >= 0 ? '+' : '') + diffPct.toFixed(1) + '%)';
+    } else {
+      $('outNewAvgSub').textContent = '—';
+    }
+
+    var needEl = $('outAvgNeed');
+    if (r.afterNeed == null) {
+      needEl.textContent = '—';
+      needEl.className = 'res-value muted-t';
+      $('outAvgNeedSub').textContent = '—';
+    } else if (r.afterNeed >= 0) {
+      needEl.textContent = '+' + r.afterNeed.toFixed(1) + '%';
+      needEl.className = 'res-value green-t';
+      $('outAvgNeedSub').textContent = '물타기 전 ' + needText(r.beforeNeed);
+    } else {
+      needEl.textContent = '이미 수익';
+      needEl.className = 'res-value green-t';
+      $('outAvgNeedSub').textContent = '현재가 기준 평단 대비 +' + Math.abs(r.afterNeed).toFixed(1) + '% 수익권';
+    }
+
+    $('outTotalCost').textContent = fmtInt(r.totalCost) + '원';
+    $('outTotalQty').textContent = fmtInt(r.totalQty) + '주';
+    $('outAddDetail').textContent = fmtInt(r.addQty) + '주 · ' + fmtInt(r.addSpent) + '원';
+    $('outEval').textContent = fmtInt(r.evalValue) + '원';
+    var pnlEl = $('outPnl');
+    pnlEl.textContent = (r.pnl >= 0 ? '+' : '-') + fmtInt(Math.abs(r.pnl)) + '원 · ' + (r.pnlPct >= 0 ? '+' : '') + r.pnlPct.toFixed(1) + '%';
+    pnlEl.className = r.pnl >= 0 ? 'green-t' : 'red-t';
+
+    var lo = $('addLeftover');
+    if (avgState.mode === 'amount' && r.addQty > 0 && r.leftover > 0) {
+      lo.textContent = '잔돈 ' + fmtInt(r.leftover) + '원 — 정수 주 기준으로 계산해서 매수에 못 씀';
+    } else if (avgState.mode === 'amount' && r.addQty === 0 && addValue > 0 && addPrice > 0) {
+      lo.textContent = '추가 매수 금액이 1주 가격(' + fmtInt(addPrice) + '원)보다 작다';
+    } else {
+      lo.textContent = '';
+    }
+
+    var c = avgComment(r);
+    $('avgComment').textContent = c.text;
+    $('avgComment').className = 'comment' + (c.tone === 'green' ? ' green' : '');
+  }
+
+  ['avgQty','avgPrice','addPrice','addValue','avgCurrent'].forEach(function(id){
+    $(id).addEventListener('input', function(){
+      this.value = reComma(this.value);
+      renderAvg();
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('#addModeChips .chip'), function(btn){
+    btn.addEventListener('click', function(){
+      var mode = btn.dataset.mode;
+      if (mode === avgState.mode) return;
+      var addPrice = parseNum($('addPrice').value);
+      var curVal = parseNum($('addValue').value);
+      if (mode === 'qty') {
+        var q = addPrice > 0 ? Math.floor(curVal / addPrice) : 0;
+        $('addValue').value = q ? fmtInt(q) : '';
+        $('addValueLabel').textContent = '추가 매수 수량';
+        $('addValueUnit').textContent = '주';
+      } else {
+        var amt = curVal * addPrice;
+        $('addValue').value = amt ? fmtInt(amt) : '';
+        $('addValueLabel').textContent = '추가 매수 금액';
+        $('addValueUnit').textContent = '원';
+      }
+      avgState.mode = mode;
+      Array.prototype.forEach.call(document.querySelectorAll('#addModeChips .chip'), function(b){
+        b.classList.toggle('on', b.dataset.mode === mode);
+      });
+      renderAvg();
+    });
+  });
+
+  renderMdd();
+  renderAvg();
+})();
+</script>
+</body>
+</html>

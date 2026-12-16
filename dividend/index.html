@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0F">
+<title>당버지 월배당 ETF 배분 · 건보료 계산기</title>
+<meta name="description" content="자본금과 목표 월배당만 넣으면 ISA·연금저축·IRP·일반계좌별 커버드콜·패시브 배분, 세후 실수령 월배당, 건강보험료·금융소득 판정까지 계산하는 무료 웹 계산기">
+<meta property="og:title" content="당버지 월배당 ETF 배분 · 건보료 계산기">
+<meta property="og:description" content="월급 말고 매달 꽂히는 현금흐름부터 세팅해라 — 월배당 ETF 배분·세후 실수령·건보료 판정 계산기">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bibae371-ui.github.io/dividend/">
+<link rel="canonical" href="https://bibae371-ui.github.io/dividend/">
+<style>
+:root{
+  --bg:#0B0B0F; --panel:#15151D; --panel2:#1C1C27; --line:#2C2C3A;
+  --text:#F5F5F6; --muted:#A6A6B2; --green:#22C55E; --green2:#4ADE80;
+  --red:#EF4444; --red2:#F87171; --gold:#F5C451; --gold2:#FDE08A;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(1100px 460px at 50% -180px, rgba(34,197,94,.10), transparent 60%), var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;line-height:1.55;font-size:16px;word-break:keep-all}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 56px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0 2px;background:#0E0E15;border:1px solid var(--line);border-radius:14px;padding:5px;position:sticky;top:8px;z-index:20}
+.tabs a{text-decoration:none;text-align:center;font-size:14px;font-weight:900;color:var(--muted);padding:10px 4px;border-radius:10px;letter-spacing:-.2px}
+.tabs a.on{background:var(--green);color:#04140a}
+header{padding:18px 0 8px}
+.brand{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--gold);font-weight:900;letter-spacing:.3px;border:1px solid rgba(245,196,81,.35);background:rgba(245,196,81,.07);padding:4px 10px;border-radius:999px}
+.brand .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+h1{font-size:26px;line-height:1.28;margin:12px 0 12px;font-weight:900;letter-spacing:-.7px}
+.savage{border-left:4px solid var(--green);background:linear-gradient(90deg,rgba(34,197,94,.16),rgba(34,197,94,0) 85%);padding:13px 14px;border-radius:0 12px 12px 0;font-size:18px;font-weight:800;line-height:1.45}
+.savage b{color:var(--green2)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px 16px;margin-top:14px}
+.sec-head{display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.sec-num{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:9px;background:var(--gold);color:#181300;font-weight:900;font-size:15px;padding:0 7px}
+.sec-num.red{background:var(--red);color:#fff}
+.sec-title{font-size:19px;font-weight:900;letter-spacing:-.3px}
+.sec-desc{font-size:14px;color:var(--muted);margin:4px 0 8px;line-height:1.5}
+label.fld{display:block;font-size:14px;font-weight:800;color:#C9C9D4;margin:14px 0 7px}
+.unit-wrap{position:relative}
+.unit-wrap input{padding-right:58px}
+.unit{position:absolute;right:15px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;font-weight:800;pointer-events:none}
+input[type=text],input[type=number]{width:100%;height:56px;border-radius:14px;border:1px solid var(--line);background:#0D0D14;color:var(--text);font-size:20px;font-weight:800;padding:0 15px;outline:none;font-variant-numeric:tabular-nums}
+input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.sub-val{font-size:13px;color:var(--muted);margin-top:6px;min-height:18px;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:9px 16px;font-size:15px;font-weight:800;cursor:pointer;min-height:44px;line-height:1.2}
+.chip:active{transform:scale(.97)}
+.chip.on{background:var(--green);border-color:var(--green);color:#04140a}
+.chip.gold.on{background:var(--gold);border-color:var(--gold);color:#181300}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.gen-box{height:56px;border-radius:14px;border:1px dashed rgba(245,196,81,.5);background:rgba(245,196,81,.07);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:19px;font-weight:900;color:var(--gold2);font-variant-numeric:tabular-nums}
+.gen-box .auto{font-size:12px;color:var(--gold);font-weight:800}
+.warn-line{margin-top:10px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);color:#FCA5A5;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:800;line-height:1.45}
+details.model{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:#111119;overflow:hidden}
+details.model summary{cursor:pointer;padding:14px 14px;font-size:14px;font-weight:900;color:#D4D4D8;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+details.model summary::-webkit-details-marker{display:none}
+details.model summary .arrow{color:var(--gold);font-size:13px;white-space:nowrap}
+details.model .body{padding:0 14px 16px}
+.opt-title{font-size:14px;font-weight:800;color:#C9C9D4;margin:14px 0 4px}
+.switch{display:flex;align-items:center;gap:10px;margin-top:12px;background:#0D0D14;border:1px solid var(--line);border-radius:12px;padding:12px 13px;cursor:pointer}
+.switch input{width:22px;height:22px;accent-color:var(--green);flex:0 0 auto}
+.switch .sw-t{font-size:14px;font-weight:800;line-height:1.4}
+.switch .sw-s{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px;line-height:1.4}
+.seg{display:inline-flex;flex-wrap:wrap;background:#0D0D14;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-top:6px}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font-weight:800;font-size:13.5px;padding:9px 12px;border-radius:9px;cursor:pointer;min-height:40px}
+.seg button.on{background:var(--green);color:#04140a}
+.eff{font-size:13px;font-weight:800;color:var(--green2);margin-top:8px}
+
+.hero{background:linear-gradient(160deg,#12271b,#14141c 70%);border:1px solid rgba(34,197,94,.4);border-radius:18px;padding:18px 16px;text-align:center;margin-top:14px}
+.hero-label{font-size:14px;font-weight:800;color:#86EFAC}
+.hero-value{font-size:clamp(32px,10.5vw,44px);font-weight:900;letter-spacing:-1.2px;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums;color:var(--green2)}
+.hero-sub{font-size:13.5px;color:var(--muted);font-weight:700;margin-top:4px}
+.status-banner{margin-top:10px;border-radius:12px;padding:12px 14px;font-weight:900;font-size:15px;line-height:1.45}
+.status-banner.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);color:#86EFAC}
+.status-banner.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);color:#FCA5A5}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.mini{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 13px;min-width:0}
+.mini .l{font-size:12.5px;color:var(--muted);font-weight:800}
+.mini .v{font-size:21px;font-weight:900;letter-spacing:-.5px;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.25}
+.mini .s{font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
+.alloc-title{font-size:14px;font-weight:900;margin-top:16px;color:#D4D4D8}
+.alloc-bar{display:flex;height:22px;border-radius:99px;overflow:hidden;background:#0D0D14;border:1px solid var(--line);margin-top:8px}
+.alloc-cc{background:linear-gradient(90deg,#B8932E,var(--gold))}
+.alloc-p{background:linear-gradient(90deg,#15803D,var(--green2))}
+.alloc-legend{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13.5px;font-weight:800;margin-top:7px}
+.alloc-legend .cc{color:var(--gold)} .alloc-legend .p{color:var(--green2)}
+
+.health-card{margin-top:14px;border-radius:16px;padding:15px 15px 14px;border:1px solid var(--line);background:var(--panel2)}
+.health-card.green{border-color:rgba(34,197,94,.4);background:linear-gradient(160deg,rgba(34,197,94,.10),var(--panel2) 60%)}
+.health-card.warn{border-color:rgba(245,196,81,.5);background:linear-gradient(160deg,rgba(245,196,81,.12),var(--panel2) 60%)}
+.health-card.danger{border-color:rgba(239,68,68,.55);background:linear-gradient(160deg,rgba(239,68,68,.14),var(--panel2) 60%)}
+.health-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.health-label{font-size:13px;color:var(--muted);font-weight:800}
+.health-badge{font-size:13.5px;font-weight:900;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.health-card.green .health-badge{background:var(--green);color:#04140a}
+.health-card.warn .health-badge{background:var(--gold);color:#181300}
+.health-card.danger .health-badge{background:var(--red);color:#fff}
+.health-title{font-size:20px;font-weight:900;letter-spacing:-.3px;margin-top:8px;line-height:1.35}
+.health-num{font-size:16px;font-weight:900;margin-top:4px;font-variant-numeric:tabular-nums}
+.health-track{position:relative;height:16px;border-radius:99px;background:#0D0D14;border:1px solid var(--line);overflow:hidden;margin-top:10px}
+.health-fill{height:100%;border-radius:99px;transition:width .25s ease}
+.health-card.green .health-fill{background:linear-gradient(90deg,#15803D,var(--green2))}
+.health-card.warn .health-fill{background:linear-gradient(90deg,#B8932E,var(--gold))}
+.health-card.danger .health-fill{background:linear-gradient(90deg,#B91C1C,var(--red))}
+.health-marker{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.6)}
+.health-scale{position:relative;height:18px;font-size:11.5px;color:var(--muted);font-weight:700;margin-top:5px}
+.health-scale span{position:absolute;top:0;white-space:nowrap}
+.health-scale .s0{left:0}
+.health-scale .s1{left:33.333%;transform:translateX(-50%)}
+.health-scale .s2{left:66.667%;transform:translateX(-50%)}
+.health-msg{font-size:14.5px;color:#E4E4E7;font-weight:600;line-height:1.55;margin-top:8px}
+.health-thresholds{display:grid;gap:6px;margin-top:10px}
+.health-th{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;background:#0D0D14;border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:#D4D4D8}
+.health-th b{white-space:nowrap}
+
+.acct{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
+.acct.isa{border-left:4px solid var(--gold)}
+.acct.pen,.acct.irp{border-left:4px solid var(--green)}
+.acct.gen{border-left:4px solid var(--red)}
+.acct-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.acct-name{font-size:18px;font-weight:900}
+.acct-tag{display:inline-block;font-size:12.5px;font-weight:800;color:var(--muted);margin-top:1px}
+.acct-alloc{font-size:19px;font-weight:900;color:var(--gold2);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.acct-alloc small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.acct-split{display:flex;gap:16px;margin-top:8px;flex-wrap:wrap}
+.acct-split div{font-size:14.5px;color:var(--muted);font-weight:700}
+.acct-split b{color:var(--text);font-weight:900}
+.acct-bar{height:10px;border-radius:99px;background:#0D0D14;overflow:hidden;margin-top:8px;border:1px solid var(--line)}
+.acct-bar .cc{height:100%;background:linear-gradient(90deg,#B8932E,var(--gold));border-radius:99px}
+.acct-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:10px}
+.acct-net-label{font-size:12px;color:var(--muted);font-weight:800}
+.acct-net{font-size:25px;font-weight:900;letter-spacing:-.6px;color:var(--green2);font-variant-numeric:tabular-nums;line-height:1.2}
+.acct-tax{font-size:12.5px;color:var(--muted);font-weight:700;text-align:right;line-height:1.5}
+.acct-note{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.45}
+.total-card{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#111119;border:1px solid var(--line);border-radius:16px;padding:14px 15px;margin-top:10px}
+.total-card .t{font-size:14px;font-weight:800;color:var(--muted)}
+.total-card .v{font-size:23px;font-weight:900;color:var(--green2);font-variant-numeric:tabular-nums}
+
+.warn-list{display:grid;gap:10px;margin-top:10px}
+.warn-item{background:#111119;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:12px 13px;font-size:14.5px;font-weight:600;color:#D4D4D8;line-height:1.55}
+.warn-item b{display:block;font-size:15.5px;font-weight:900;color:#FCA5A5;margin-bottom:2px}
+.cta{display:grid;gap:10px;margin-top:14px}
+.cta a{text-decoration:none;display:block;border-radius:16px;padding:16px 18px;font-weight:900;border:1px solid var(--line)}
+.cta-kakao{background:linear-gradient(135deg,#FEE500,#FFD43B);color:#1A1A00}
+.cta-kakao .t{font-size:18px;line-height:1.3}
+.cta-kakao .s{font-size:13.5px;font-weight:800;opacity:.8;margin-top:2px}
+.cta-hotdeal{background:var(--panel2);color:var(--gold);font-size:17px;text-align:center}
+.other{display:grid;gap:10px;margin-top:12px}
+.other a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--text);font-weight:900;font-size:16px;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:#111119}
+.other a span{color:var(--gold);font-size:18px}
+.disclaimer{margin-top:20px;font-size:13px;color:#7A7A88;line-height:1.5;text-align:center}
+@media (max-width:380px){.row3{grid-template-columns:1fr 1fr}.res-grid,.mini-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:330px){.mini-grid{grid-template-columns:1fr}.row3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="tabs" aria-label="계산기 3종">
+  <a href="/mdd/">MDD·물타기</a>
+  <a class="on" href="/dividend/" aria-current="page">월배당</a>
+  <a href="/compound/">복리</a>
+</nav>
+
+<header>
+  <div class="brand"><span class="dot"></span>당버지 계산기 ② · 월배당</div>
+  <h1>당버지 월배당 ETF 배분 · 건보료 계산기</h1>
+  <div class="savage">"월급 말고 <b>매달 꽂히는 현금흐름</b>부터 세팅해라"</div>
+</header>
+
+<section id="secInput">
+  <div class="sec-head"><span class="sec-num">1</span><span class="sec-title">빠른 입력</span></div>
+  <div class="sec-desc">총 자본금과 목표 월배당만 넣으면 끝 — 나머지는 계산기가 알아서 배분한다</div>
+
+  <label class="fld" for="dCapital">총 자본금</label>
+  <div class="unit-wrap"><input id="dCapital" type="text" inputmode="numeric" value="30,000" aria-label="총 자본금 만원"><span class="unit">만원</span></div>
+  <div class="chips" id="capChips">
+    <button type="button" class="chip gold" data-v="5000">5천만</button>
+    <button type="button" class="chip gold" data-v="10000">1억</button>
+    <button type="button" class="chip gold on" data-v="30000">3억</button>
+    <button type="button" class="chip gold" data-v="50000">5억</button>
+  </div>
+  <div class="sub-val" id="dCapitalSub">= 3억원</div>
+
+  <label class="fld" for="dTarget">목표 월배당 <span style="color:#6B7280;font-weight:600">(세후 실수령 기준)</span></label>
+  <div class="unit-wrap"><input id="dTarget" type="text" inputmode="numeric" value="200" aria-label="목표 월배당 만원"><span class="unit">만원</span></div>
+  <div class="chips" id="targetChips">
+    <button type="button" class="chip gold" data-v="50">50만</button>
+    <button type="button" class="chip gold" data-v="100">100만</button>
+    <button type="button" class="chip gold on" data-v="200">200만</button>
+    <button type="button" class="chip gold" data-v="300">300만</button>
+  </div>
+  <div class="sub-val" id="dTargetSub">= 월 2,000,000원 (세후)</div>
+
+  <div class="opt-title" style="margin-top:18px">계좌별 배분 <span style="color:#6B7280;font-weight:600">(만원 · 안 넣는 계좌는 0)</span></div>
+  <div class="row3">
+    <div>
+      <label class="fld" for="dIsa">ISA</label>
+      <div class="unit-wrap"><input id="dIsa" type="text" inputmode="numeric" value="2,000" aria-label="ISA 배분 만원"><span class="unit">만원</span></div>
+    </div>
+    <div>
+      <label class="fld" for="dPen">연금저축</label>
+      <div class="unit-wrap"><input id="dPen" type="text" inputmode="numeric" value="1,800" aria-label="연금저축 배분 만원"><span class="unit">만원</span></div>
+    </div>
+    <div>
+      <label class="fld" for="dIrp">IRP</label>
+      <div class="unit-wrap"><input id="dIrp" type="text" inputmode="numeric" value="1,200" aria-label="IRP 배분 만원"><span class="unit">만원</span></div>
+    </div>
+  </div>
+  <div class="sub-val">ISA 연 납입한도 2,000만 · 총 1억 / 연금저축 연 1,800만 / 연금저축+IRP 세액공제 합산 연 900만</div>
+
+  <div class="opt-title">일반계좌 <span style="color:#6B7280;font-weight:600">(나머지 자동)</span></div>
+  <div class="gen-box"><span id="dGenBox">2억 5,000만원</span><span class="auto">총 자본금 − ISA·연금·IRP</span></div>
+  <div class="warn-line" id="dAllocWarn" hidden></div>
+
+  <details class="model">
+    <summary><span>⚙️ 고급 설정 <span id="modelSummary" style="font-weight:700;color:#9CA3AF;font-size:12.5px;margin-left:4px">커버드콜 12% · 안전마진 85% · 패시브 1.5% · ISA 200만 · 연금 5.5%</span></span><span class="arrow">열기 ▾</span></summary>
+    <div class="body">
+      <div class="opt-title">커버드콜 연 분배율</div>
+      <div class="unit-wrap"><input id="dCcYield" type="number" inputmode="decimal" min="0" max="40" step="0.5" value="12" aria-label="커버드콜 연 분배율 퍼센트"><span class="unit">%</span></div>
+      <div class="chips" id="ccChips">
+        <button type="button" class="chip" data-v="10">10%</button>
+        <button type="button" class="chip on" data-v="12">12%</button>
+        <button type="button" class="chip" data-v="15">15%</button>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="dSafety" checked>
+        <span><span class="sw-t">보수적 안전마진 85% 적용</span><span class="sw-s">실제 분배율이 15% 줄어도 버티는 보수 계산 — 기본 ON 권장</span></span>
+      </label>
+      <div class="eff" id="dEffYield">적용 분배율 10.2% (12% × 85%)</div>
+
+      <div class="opt-title">패시브 지수형 연 배당수익률</div>
+      <div class="unit-wrap"><input id="dPassive" type="number" inputmode="decimal" min="0" max="10" step="0.1" value="1.5" aria-label="패시브 연 배당수익률 퍼센트"><span class="unit">%</span></div>
+      <div class="chips" id="passiveChips">
+        <button type="button" class="chip on" data-v="1.5">1.5% (S&amp;P500·나스닥100)</button>
+        <button type="button" class="chip" data-v="2">2.0% (배당성장)</button>
+      </div>
+      <div class="sub-val">패시브는 배당보다 시세차익 성장이 본체 — 연 1.5~2% 배당 + 성장 가정</div>
+
+      <div class="opt-title">ISA 비과세 한도</div>
+      <div class="seg" id="isaSeg">
+        <button type="button" class="on" data-v="2000000">일반형 200만원</button>
+        <button type="button" data-v="4000000">서민·농어민 400만원</button>
+      </div>
+
+      <div class="opt-title">연금저축·IRP 수령 시 세율</div>
+      <div class="seg" id="penSeg">
+        <button type="button" class="on" data-v="0.055">55~69세 5.5%</button>
+        <button type="button" data-v="0.044">70~79세 4.4%</button>
+        <button type="button" data-v="0.033">80세 이상 3.3%</button>
+      </div>
+      <div class="sub-val">과세이연 계좌 — 세금은 나중에 연금으로 받을 때 저율로 붙는 가정</div>
+    </div>
+  </details>
+</section>
+
+<section id="secResult">
+  <div class="sec-head"><span class="sec-num">2</span><span class="sec-title">세후 실수령 월배당 결과</span></div>
+  <div class="hero">
+    <div class="hero-label">세후 실수령 월배당</div>
+    <div class="hero-value" id="outNetMonthly">1,997,040원</div>
+    <div class="hero-sub" id="outHeroSub">목표 2,000,000원 (세후) · 달성률 99.9%</div>
+  </div>
+  <div class="status-banner ok" id="outStatus">목표 달성 — 세후 기준 목표 월배당을 채웠다</div>
+
+  <div class="mini-grid">
+    <div class="mini"><div class="l">월 세전 배당</div><div class="v" id="outGrossMonthly">2,398,000원</div><div class="s" id="outGrossYear">연 2,877만원</div></div>
+    <div class="mini"><div class="l">월 세금·과세</div><div class="v red-t" id="outTaxMonthly">401,000원</div><div class="s">ISA·연금·일반 세율 반영</div></div>
+    <div class="mini"><div class="l">커버드콜 필요 자본</div><div class="v gold-t" id="outCcCap">2억 6,602만원</div><div class="s" id="outCcPct">자본의 88.7%</div></div>
+    <div class="mini"><div class="l">패시브 성장 자본</div><div class="v green-t" id="outPCap">3,398만원</div><div class="s" id="outPPct">자본의 11.3%</div></div>
+  </div>
+
+  <div class="alloc-title">자본 배분 — 목표 월배당에 필요한 만큼만 커버드콜</div>
+  <div class="alloc-bar"><div class="alloc-cc" id="allocCcBar" style="width:88.7%"></div><div class="alloc-p" id="allocPBar" style="width:11.3%"></div></div>
+  <div class="alloc-legend"><span class="cc" id="allocCcTxt">커버드콜 88.7% · 2억 6,602만원</span><span class="p" id="allocPTxt">패시브 11.3% · 3,398만원</span></div>
+</section>
+
+<section id="secHealth">
+  <div class="sec-head"><span class="sec-num">3</span><span class="sec-title">건강보험료 · 금융소득 판정</span></div>
+  <div class="sec-desc">일반계좌 배당소득이 1,000만원을 넘으면 지역가입자 건보료, 2,000만원을 넘으면 피부양자 자격이 날아간다</div>
+  <div class="health-card danger" id="healthCard">
+    <div class="health-top"><span class="health-label">일반계좌 금융소득 기준 자동 판정</span><span class="health-badge" id="healthBadge">위험</span></div>
+    <div class="health-title" id="healthTitle">피부양자 자격 탈락 + 금융소득종합과세</div>
+    <div class="health-num" id="healthNum">일반계좌 연 배당소득 2,254만원</div>
+    <div class="health-track">
+      <div class="health-fill" id="healthFill" style="width:100%"></div>
+      <div class="health-marker" style="left:33.333%"></div>
+      <div class="health-marker" style="left:66.667%"></div>
+    </div>
+    <div class="health-scale"><span class="s0">0</span><span class="s1">1,000만 건보료</span><span class="s2">2,000만 피부양자 탈락</span></div>
+    <div class="health-msg" id="healthMsg"></div>
+    <div class="health-thresholds">
+      <div class="health-th"><span>일반계좌 연 배당소득 (세전)</span><b id="healthGen">2,254만원</b></div>
+      <div class="health-th"><span>1,000만원까지 남은 여유</span><b id="healthGap1">초과 1,254만원</b></div>
+      <div class="health-th"><span>2,000만원까지 남은 여유</span><b id="healthGap2">초과 254만원</b></div>
+    </div>
+  </div>
+</section>
+
+<section id="secAccounts">
+  <div class="sec-head"><span class="sec-num">4</span><span class="sec-title">계좌별 배분 — 무엇을 얼마씩, 월 얼마</span></div>
+  <div class="sec-desc">세금이 제일 센 일반계좌부터 패시브로 돌리고, 커버드콜은 비과세·과세이연 계좌에 먼저 채운다</div>
+
+  <div class="acct isa" id="acctIsa">
+    <div class="acct-head">
+      <div><div class="acct-name">ISA</div><div class="acct-tag">비과세 200만 · 초과 9.9% 분리과세</div></div>
+      <div class="acct-alloc" id="isaAlloc">2,000만원<small>비중 6.7%</small></div>
+    </div>
+    <div class="acct-split"><div>커버드콜 <b id="isaCc">1,954만원</b> (<span id="isaCcPct">97.7%</span>)</div><div>패시브 <b id="isaP">46만원</b></div></div>
+    <div class="acct-bar"><div class="cc" id="isaBar" style="width:97.7%"></div></div>
+    <div class="acct-bottom">
+      <div><div class="acct-net-label">월 세후 배당</div><div class="acct-net" id="isaNet">166,667원</div></div>
+      <div class="acct-tax" id="isaTax">월 세전 166,667원<br>세금 0원</div>
+    </div>
+    <div class="acct-note" id="isaNote">비과세 한도 200만원 중 200만원 사용</div>
+  </div>
+
+  <div class="acct pen" id="acctPen">
+    <div class="acct-head">
+      <div><div class="acct-name">연금저축</div><div class="acct-tag">과세이연 · 수령 시 5.5% 저율 과세</div></div>
+      <div class="acct-alloc" id="penAlloc">1,800만원<small>비중 6.0%</small></div>
+    </div>
+    <div class="acct-split"><div>커버드콜 <b id="penCc">1,800만원</b> (<span id="penCcPct">100.0%</span>)</div><div>패시브 <b id="penP">0만원</b></div></div>
+    <div class="acct-bar"><div class="cc" id="penBar" style="width:100%"></div></div>
+    <div class="acct-bottom">
+      <div><div class="acct-net-label">월 세후 배당</div><div class="acct-net" id="penNet">144,585원</div></div>
+      <div class="acct-tax" id="penTax">월 세전 153,000원<br>세금 8,415원</div>
+    </div>
+    <div class="acct-note">세금은 나중에 연금으로 받을 때 붙는 가정 — 지금은 과세이연</div>
+  </div>
+
+  <div class="acct irp" id="acctIrp">
+    <div class="acct-head">
+      <div><div class="acct-name">IRP</div><div class="acct-tag">과세이연 · 수령 시 5.5% 저율 과세</div></div>
+      <div class="acct-alloc" id="irpAlloc">1,200만원<small>비중 4.0%</small></div>
+    </div>
+    <div class="acct-split"><div>커버드콜 <b id="irpCc">1,200만원</b> (<span id="irpCcPct">100.0%</span>)</div><div>패시브 <b id="irpP">0만원</b></div></div>
+    <div class="acct-bar"><div class="cc" id="irpBar" style="width:100%"></div></div>
+    <div class="acct-bottom">
+      <div><div class="acct-net-label">월 세후 배당</div><div class="acct-net" id="irpNet">96,390원</div></div>
+      <div class="acct-tax" id="irpTax">월 세전 102,000원<br>세금 5,610원</div>
+    </div>
+    <div class="acct-note">세금은 나중에 연금으로 받을 때 붙는 가정 — 지금은 과세이연</div>
+  </div>
+
+  <div class="acct gen" id="acctGen">
+    <div class="acct-head">
+      <div><div class="acct-name">일반계좌</div><div class="acct-tag">배당소득세 15.4% 원천징수 · 건보료 판정 대상</div></div>
+      <div class="acct-alloc" id="genAlloc">2억 5,000만원<small>비중 83.3%</small></div>
+    </div>
+    <div class="acct-split"><div>커버드콜 <b id="genCc">2억 1,602만원</b> (<span id="genCcPct">86.4%</span>)</div><div>패시브 <b id="genP">3,398만원</b></div></div>
+    <div class="acct-bar"><div class="cc" id="genBar" style="width:86.4%"></div></div>
+    <div class="acct-bottom">
+      <div><div class="acct-net-label">월 세후 배당</div><div class="acct-net" id="genNet">1,589,360원</div></div>
+      <div class="acct-tax" id="genTax">월 세전 1,878,670원<br>세금 289,320원</div>
+    </div>
+    <div class="acct-note" id="genNote">연 배당소득 2,254만원 — 금융소득종합과세 구간</div>
+  </div>
+
+  <div class="total-card"><span class="t">4개 계좌 합계 · 월 세후 실수령</span><span class="v" id="totalNet">1,997,000원</span></div>
+</section>
+
+<section id="secWarn">
+  <div class="sec-head"><span class="sec-num red">!</span><span class="sec-title">원금 잠식 팩폭 — 커버드콜은 공짜가 아니다</span></div>
+  <div class="warn-list">
+    <div class="warn-item"><b>초과 분배는 원금을 깎는다</b>연 10~15% 분배금은 옵션 프리미엄을 미리 당겨 쓰는 것 — 분배율이 높을수록 NAV가 갈려나간다. 목표 월배당에 딱 필요한 만큼만 커버드콜로 돌리고, 나머지는 패시브 성장으로 굴려라</div>
+    <div class="warn-item"><b>분배금은 확정 수익이 아니다</b>변동성(VIX)이 죽으면 분배금도 줄거나 끊긴다. 최근 분배율 순간값이 아니라 보수적 안전마진 85%로 계산해라</div>
+    <div class="warn-item"><b>세금·건보료는 단순화한 가정이다</b>ISA 비과세·금융소득 기준만 반영했다. 다른 소득·재산·부양가족·연금소득에 따라 실제 건보료와 자격은 달라진다</div>
+    <div class="warn-item"><b>운용 규칙 3가지</b>① 실측 분배가 예상치를 넘으면 초과분 전액 패시브 재매수 ② 연 1회 비중 재계산 ③ 인출 순서는 월배당 → 패시브 배당 → 최후에 원금</div>
+  </div>
+</section>
+
+<div class="cta">
+  <a class="cta-kakao" href="https://open.kakao.com/o/gYlIL30i" target="_blank" rel="noopener">
+    <div class="t">💬 오픈카톡방 들어가기</div>
+    <div class="s">매일 100명 넘게 챙겨가는 현금·꿀통 단톡방</div>
+  </a>
+  <a class="cta-hotdeal" href="https://bibae371-ui.github.io/hotdeal/" target="_blank" rel="noopener">🔥 실시간 핫딜 구경하기 →</a>
+</div>
+
+<section>
+  <div class="sec-title" style="font-size:17px">다른 계산기로 바로 가기</div>
+  <div class="other">
+    <a href="/mdd/">① MDD · 원금복구 · 물타기 계산기 <span>→</span></a>
+    <a href="/compound/">③ 복리 · 72법칙 · 적립식 계산기 <span>→</span></a>
+  </div>
+</section>
+
+<div class="disclaimer">본 계산기는 시뮬레이션 도구이며 투자 판단과 책임은 본인에게 있습니다</div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var parseNum = function(v){
+    var n = Number(String(v == null ? '' : v).replace(/[^0-9.]/g, ''));
+    return isFinite(n) ? n : 0;
+  };
+  var fmtInt = function(n){ return Math.round(n).toLocaleString('ko-KR'); };
+  var reComma = function(v){
+    var raw = String(v == null ? '' : v).replace(/[^0-9]/g, '');
+    return raw ? Number(raw).toLocaleString('ko-KR') : '';
+  };
+  // 원 → 보기 좋은 금액 (억/만원)
+  var fmtWonCompact = function(won){
+    won = Math.round(won || 0);
+    var neg = won < 0, a = Math.abs(won);
+    var s;
+    if (a >= 100000000) {
+      var eok = Math.floor(a / 100000000);
+      var man = Math.round((a % 100000000) / 10000);
+      if (man >= 10000) { eok += 1; man -= 10000; }
+      s = man > 0 ? eok + '억 ' + man.toLocaleString('ko-KR') + '만원' : eok + '억원';
+    } else if (a >= 10000) {
+      s = Math.round(a / 10000).toLocaleString('ko-KR') + '만원';
+    } else {
+      s = a.toLocaleString('ko-KR') + '원';
+    }
+    return (neg ? '-' : '') + s;
+  };
+  var fmtWon = function(won){ return Math.round(won || 0).toLocaleString('ko-KR') + '원'; };
+  var fmtMan = function(won){ // 만원 단위 소수1자리 표기 (예: 1,254.3만원)
+    var m = (won || 0) / 10000;
+    return (Math.round(m * 10) / 10).toLocaleString('ko-KR') + '만원';
+  };
+
+  /* ===== CORE START ===== */
+  function solveDividend(o){
+    var C = Math.max(0, o.capital || 0);
+    var M = Math.max(0, o.targetMonthly || 0);
+    var isa = Math.max(0, o.isa || 0), pen = Math.max(0, o.pen || 0), irp = Math.max(0, o.irp || 0);
+    var sumAlloc = isa + pen + irp;
+    var over = Math.max(0, sumAlloc - C);
+    var gen = Math.max(0, C - sumAlloc);
+    var yCCraw = Math.max(0, o.ccYieldPct || 0) / 100;
+    var yCC = yCCraw * (o.safetyOn ? 0.85 : 1);
+    var yP = Math.max(0, o.passiveYieldPct || 0) / 100;
+    var L = Math.max(0, o.isaLimit || 0);
+    var rPen = Math.max(0, o.penTaxRate || 0);
+    var R_ISA = 0.099, R_GEN = 0.154;
+    var isaAfter = function(g){ return Math.min(g, L) + Math.max(0, g - L) * (1 - R_ISA); };
+    var dy = yCC - yP;
+
+    var gIsa0 = isa * yP;
+    var baseIsa = isaAfter(gIsa0);
+    var basePen = pen * yP * (1 - rPen);
+    var baseIrp = irp * yP * (1 - rPen);
+    var baseGen = gen * yP * (1 - R_GEN);
+    var baseTotal = baseIsa + basePen + baseIrp + baseGen;
+
+    var buckets = [];
+    if (dy > 0) {
+      var isa1 = 0;
+      if (gIsa0 < L) isa1 = Math.min(isa, (L - gIsa0) / dy);
+      isa1 = Math.max(0, isa1);
+      var isa2 = Math.max(0, isa - isa1);
+      buckets.push({ key: 'isa', cap: isa1, rate: 1 });
+      buckets.push({ key: 'pen', cap: pen, rate: 1 - rPen });
+      buckets.push({ key: 'irp', cap: irp, rate: 1 - rPen });
+      buckets.push({ key: 'isa', cap: isa2, rate: 1 - R_ISA });
+      buckets.push({ key: 'gen', cap: gen, rate: 1 - R_GEN });
+    }
+    var targetAnnual = M * 12;
+    var need = targetAnnual - baseTotal;
+    var cc = { isa: 0, pen: 0, irp: 0, gen: 0 };
+    if (need > 0 && dy > 0) {
+      for (var i = 0; i < buckets.length && need > 0; i++) {
+        var b = buckets[i];
+        var m = dy * b.rate;
+        if (m <= 0 || b.cap <= 0) continue;
+        var x = Math.min(b.cap, need / m);
+        cc[b.key] += x;
+        need -= x * m;
+      }
+    }
+    var maxNet = baseTotal;
+    if (dy > 0) for (var j = 0; j < buckets.length; j++) maxNet += buckets[j].cap * dy * buckets[j].rate;
+
+    var Gisa = cc.isa * yCC + (isa - cc.isa) * yP;
+    var Gpen = cc.pen * yCC + (pen - cc.pen) * yP;
+    var Girp = cc.irp * yCC + (irp - cc.irp) * yP;
+    var Ggen = cc.gen * yCC + (gen - cc.gen) * yP;
+    var Nisa = isaAfter(Gisa), Npen = Gpen * (1 - rPen), Nirp = Girp * (1 - rPen), Ngen = Ggen * (1 - R_GEN);
+    var totalGross = Gisa + Gpen + Girp + Ggen;
+    var totalNet = Nisa + Npen + Nirp + Ngen;
+    var totalCC = cc.isa + cc.pen + cc.irp + cc.gen;
+    var totalAlloc = isa + pen + irp + gen;
+    var totalP = totalAlloc - totalCC;
+    var shortAnnual = Math.max(0, targetAnnual - totalNet);
+    var extraCapital = shortAnnual > 0 ? (yCC * (1 - R_GEN) > 0 ? shortAnnual / (yCC * (1 - R_GEN)) : 0) : 0;
+    var health = 'green';
+    if (Ggen > 20000000) health = 'danger';
+    else if (Ggen > 10000000) health = 'warn';
+    return {
+      C: C, M: M, targetAnnual: targetAnnual,
+      isa: isa, pen: pen, irp: irp, gen: gen, over: over,
+      yCC: yCC, yP: yP, cc: cc, totalCC: totalCC, totalP: totalP, totalAlloc: totalAlloc,
+      Gisa: Gisa, Gpen: Gpen, Girp: Girp, Ggen: Ggen,
+      Nisa: Nisa, Npen: Npen, Nirp: Nirp, Ngen: Ngen,
+      totalGross: totalGross, totalNet: totalNet,
+      met: shortAnnual < 1000, shortAnnual: shortAnnual, extraCapital: extraCapital,
+      health: health, isaLimit: L, isaLimitUsed: Math.min(Gisa, L), isaExcess: Math.max(0, Gisa - L),
+      baseTotal: baseTotal, maxNet: maxNet
+    };
+  }
+  /* ===== CORE END ===== */
+
+  var model = { ccYield: 12, safety: true, passiveYield: 1.5, isaLimit: 2000000, penRate: 0.055 };
+
+  function readInputs(){
+    return {
+      capital: parseNum($('dCapital').value) * 10000,
+      targetMonthly: parseNum($('dTarget').value) * 10000,
+      isa: parseNum($('dIsa').value) * 10000,
+      pen: parseNum($('dPen').value) * 10000,
+      irp: parseNum($('dIrp').value) * 10000,
+      ccYieldPct: model.ccYield,
+      safetyOn: model.safety,
+      passiveYieldPct: model.passiveYield,
+      isaLimit: model.isaLimit,
+      penTaxRate: model.penRate
+    };
+  }
+
+  function setPct(part, total){
+    if (!(total > 0)) return '0.0%';
+    return (part / total * 100).toFixed(1) + '%';
+  }
+
+  function render(){
+    var inp = readInputs();
+    var r = solveDividend(inp);
+
+    // 입력 보조 표시
+    $('dCapitalSub').textContent = '= ' + fmtWon(inp.capital);
+    $('dTargetSub').textContent = '= 월 ' + fmtWon(inp.targetMonthly) + ' (세후)';
+    $('dGenBox').textContent = fmtWonCompact(r.gen);
+    var warnEl = $('dAllocWarn');
+    if (r.over > 0) {
+      warnEl.hidden = false;
+      warnEl.textContent = '⚠ 계좌별 배분 합계가 총 자본금보다 ' + fmtWonCompact(r.over) + ' 많다 — 일반계좌는 0원으로 계산한다';
+    } else {
+      warnEl.hidden = true;
+    }
+
+    // 모델 요약
+    var effPct = (model.ccYield * (model.safety ? 0.85 : 1));
+    $('dEffYield').textContent = '적용 분배율 ' + effPct.toFixed(1) + '% (' + model.ccYield + '%' + (model.safety ? ' × 85%' : '') + ')';
+    $('modelSummary').textContent = '커버드콜 ' + model.ccYield + '% · 안전마진 ' + (model.safety ? '85%' : 'OFF') + ' · 패시브 ' + model.passiveYield + '% · ISA ' + (model.isaLimit / 10000) + '만 · 연금 ' + (model.penRate * 100).toFixed(1) + '%';
+
+    // 결과
+    var netMonthly = r.totalNet / 12;
+    var grossMonthly = r.totalGross / 12;
+    var taxMonthly = grossMonthly - netMonthly;
+    $('outNetMonthly').textContent = fmtWon(netMonthly);
+    var attain = r.targetAnnual > 0 ? (r.totalNet / r.targetAnnual * 100) : 0;
+    if (r.targetAnnual > 0) {
+      $('outHeroSub').textContent = '목표 ' + fmtWon(r.M) + ' (세후) · 달성률 ' + Math.min(attain, 999).toFixed(1) + '%';
+    } else {
+      $('outHeroSub').textContent = '목표 월배당을 입력해라';
+    }
+    var st = $('outStatus');
+    if (r.met) {
+      st.className = 'status-banner ok';
+      st.textContent = '목표 달성 — 세후 기준 목표 월배당을 채웠다';
+    } else {
+      st.className = 'status-banner bad';
+      st.textContent = '목표 미달 — 월 ' + fmtWonCompact(r.shortAnnual / 12) + ' 부족 · 추가 자본 약 ' + fmtWonCompact(r.extraCapital) + ' 필요 (일반계좌 세후 기준)';
+    }
+    $('outGrossMonthly').textContent = fmtWon(grossMonthly);
+    $('outGrossYear').textContent = '연 ' + fmtWonCompact(r.totalGross);
+    $('outTaxMonthly').textContent = fmtWon(taxMonthly);
+    $('outCcCap').textContent = fmtWonCompact(r.totalCC);
+    $('outCcPct').textContent = '자본의 ' + setPct(r.totalCC, r.totalAlloc);
+    $('outPCap').textContent = fmtWonCompact(r.totalP);
+    $('outPPct').textContent = '자본의 ' + setPct(r.totalP, r.totalAlloc);
+    var ccW = r.totalAlloc > 0 ? Math.max(0, Math.min(100, r.totalCC / r.totalAlloc * 100)) : 0;
+    $('allocCcBar').style.width = ccW + '%';
+    $('allocPBar').style.width = (100 - ccW) + '%';
+    $('allocCcTxt').textContent = '커버드콜 ' + ccW.toFixed(1) + '% · ' + fmtWonCompact(r.totalCC);
+    $('allocPTxt').textContent = '패시브 ' + (r.totalAlloc > 0 ? (100 - ccW).toFixed(1) : '0.0') + '% · ' + fmtWonCompact(r.totalP);
+
+    // 건강보험 판정
+    var hCard = $('healthCard');
+    hCard.className = 'health-card ' + r.health;
+    var badge, title, msg;
+    if (r.health === 'danger') {
+      badge = '위험';
+      title = '피부양자 자격 탈락 + 금융소득종합과세';
+      msg = '일반계좌 금융소득이 연 2,000만원을 넘었다 — 피부양자 자격 박탈과 금융소득종합과세가 동시에 날아온다. 커버드콜을 ISA·연금 쪽으로 옮겨라';
+    } else if (r.health === 'warn') {
+      badge = '경고';
+      title = '지역가입자 건보료 부과 구간';
+      msg = '일반계좌 금융소득이 연 1,000만원을 넘었다 — 지역가입자 건보료가 붙는다. 2,000만원을 넘으면 피부양자 자격과 금융소득종합과세까지 터진다';
+    } else {
+      badge = '안전';
+      title = '금융소득 1,000만원 이하 — 건보료 부과선 아래';
+      msg = '일반계좌 배당소득이 연 1,000만원 아래다. 1,000만원을 넘으면 지역가입자 건보료, 2,000만원을 넘으면 피부양자 자격 박탈이다';
+    }
+    $('healthBadge').textContent = badge;
+    $('healthTitle').textContent = title;
+    $('healthNum').textContent = '일반계좌 연 배당소득 ' + fmtWonCompact(r.Ggen);
+    $('healthMsg').textContent = msg;
+    $('healthGen').textContent = fmtWonCompact(r.Ggen);
+    var TRACK_MAX = 30000000; // 트랙 최대 3,000만원 기준
+    var fillW = Math.max(0, Math.min(100, r.Ggen / TRACK_MAX * 100));
+    $('healthFill').style.width = fillW + '%';
+    var g1 = r.Ggen - 10000000, g2 = r.Ggen - 20000000;
+    $('healthGap1').textContent = g1 > 0 ? '초과 ' + fmtWonCompact(g1) : '여유 ' + fmtWonCompact(-g1);
+    $('healthGap2').textContent = g2 > 0 ? '초과 ' + fmtWonCompact(g2) : '여유 ' + fmtWonCompact(-g2);
+
+    // 계좌별 카드
+    // ISA
+    $('isaAlloc').innerHTML = fmtWonCompact(r.isa) + '<small>비중 ' + setPct(r.isa, r.totalAlloc) + '</small>';
+    $('isaCc').textContent = fmtWonCompact(r.cc.isa);
+    $('isaP').textContent = fmtWonCompact(r.isa - r.cc.isa);
+    var isaCcPct = r.isa > 0 ? r.cc.isa / r.isa * 100 : 0;
+    $('isaCcPct').textContent = isaCcPct.toFixed(1) + '%';
+    $('isaBar').style.width = Math.min(100, isaCcPct) + '%';
+    $('isaNet').textContent = fmtWon(r.Nisa / 12);
+    $('isaTax').innerHTML = '월 세전 ' + fmtWon(r.Gisa / 12) + '<br>세금 ' + fmtWon((r.Gisa - r.Nisa) / 12);
+    var isaNote = '비과세 한도 ' + fmtWonCompact(model.isaLimit) + ' 중 ' + fmtWonCompact(r.isaLimitUsed) + ' 사용';
+    if (r.isaExcess > 0) isaNote += ' · 초과 ' + fmtWonCompact(r.isaExcess) + '은 9.9% 분리과세';
+    $('isaNote').textContent = isaNote;
+    $('isaNote').style.color = r.isaExcess > 0 ? '#FDE68A' : '';
+
+    // 연금저축
+    $('penAlloc').innerHTML = fmtWonCompact(r.pen) + '<small>비중 ' + setPct(r.pen, r.totalAlloc) + '</small>';
+    $('penCc').textContent = fmtWonCompact(r.cc.pen);
+    $('penP').textContent = fmtWonCompact(r.pen - r.cc.pen);
+    var penCcPct = r.pen > 0 ? r.cc.pen / r.pen * 100 : 0;
+    $('penCcPct').textContent = penCcPct.toFixed(1) + '%';
+    $('penBar').style.width = Math.min(100, penCcPct) + '%';
+    $('penNet').textContent = fmtWon(r.Npen / 12);
+    $('penTax').innerHTML = '월 세전 ' + fmtWon(r.Gpen / 12) + '<br>세금 ' + fmtWon((r.Gpen - r.Npen) / 12);
+
+    // IRP
+    $('irpAlloc').innerHTML = fmtWonCompact(r.irp) + '<small>비중 ' + setPct(r.irp, r.totalAlloc) + '</small>';
+    $('irpCc').textContent = fmtWonCompact(r.cc.irp);
+    $('irpP').textContent = fmtWonCompact(r.irp - r.cc.irp);
+    var irpCcPct = r.irp > 0 ? r.cc.irp / r.irp * 100 : 0;
+    $('irpCcPct').textContent = irpCcPct.toFixed(1) + '%';
+    $('irpBar').style.width = Math.min(100, irpCcPct) + '%';
+    $('irpNet').textContent = fmtWon(r.Nirp / 12);
+    $('irpTax').innerHTML = '월 세전 ' + fmtWon(r.Girp / 12) + '<br>세금 ' + fmtWon((r.Girp - r.Nirp) / 12);
+
+    // 일반계좌
+    $('genAlloc').innerHTML = fmtWonCompact(r.gen) + '<small>비중 ' + setPct(r.gen, r.totalAlloc) + '</small>';
+    $('genCc').textContent = fmtWonCompact(r.cc.gen);
+    $('genP').textContent = fmtWonCompact(r.gen - r.cc.gen);
+    var genCcPct = r.gen > 0 ? r.cc.gen / r.gen * 100 : 0;
+    $('genCcPct').textContent = genCcPct.toFixed(1) + '%';
+    $('genBar').style.width = Math.min(100, genCcPct) + '%';
+    $('genNet').textContent = fmtWon(r.Ngen / 12);
+    $('genTax').innerHTML = '월 세전 ' + fmtWon(r.Ggen / 12) + '<br>세금 ' + fmtWon((r.Ggen - r.Ngen) / 12);
+    var genNote = '연 배당소득 ' + fmtWonCompact(r.Ggen) + ' — ';
+    genNote += r.health === 'danger' ? '금융소득종합과세·피부양자 탈락 구간' : (r.health === 'warn' ? '지역가입자 건보료 부과 구간' : '건보료 부과선 아래');
+    $('genNote').textContent = genNote;
+    $('genNote').style.color = r.health === 'danger' ? '#FCA5A5' : (r.health === 'warn' ? '#FDE68A' : '');
+
+    $('totalNet').textContent = fmtWon(netMonthly);
+  }
+
+  // ---- bind basic inputs ----
+  ['dCapital','dTarget','dIsa','dPen','dIrp'].forEach(function(id){
+    $(id).addEventListener('input', function(){
+      this.value = reComma(this.value);
+      syncChipActive(id);
+      render();
+    });
+  });
+
+  function markChips(containerId, value){
+    Array.prototype.forEach.call(document.querySelectorAll('#' + containerId + ' .chip'), function(b){
+      b.classList.toggle('on', Number(b.dataset.v) === Number(value));
+    });
+  }
+  function syncChipActive(id){
+    if (id === 'dCapital') markChips('capChips', parseNum($('dCapital').value));
+    if (id === 'dTarget') markChips('targetChips', parseNum($('dTarget').value));
+  }
+  function bindChips(containerId, inputId){
+    Array.prototype.forEach.call(document.querySelectorAll('#' + containerId + ' .chip'), function(b){
+      b.addEventListener('click', function(){
+        $(inputId).value = Number(b.dataset.v).toLocaleString('ko-KR');
+        markChips(containerId, b.dataset.v);
+        render();
+      });
+    });
+  }
+  bindChips('capChips', 'dCapital');
+  bindChips('targetChips', 'dTarget');
+
+  // ---- model settings ----
+  $('dCcYield').addEventListener('input', function(){
+    var v = Math.max(0, Math.min(40, parseNum(this.value)));
+    model.ccYield = v;
+    markChips('ccChips', v);
+    render();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#ccChips .chip'), function(b){
+    b.addEventListener('click', function(){
+      model.ccYield = Number(b.dataset.v);
+      $('dCcYield').value = b.dataset.v;
+      markChips('ccChips', b.dataset.v);
+      render();
+    });
+  });
+  $('dSafety').addEventListener('change', function(){
+    model.safety = this.checked;
+    render();
+  });
+  $('dPassive').addEventListener('input', function(){
+    var v = Math.max(0, Math.min(10, parseNum(this.value)));
+    model.passiveYield = v;
+    markChips('passiveChips', v);
+    render();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#passiveChips .chip'), function(b){
+    b.addEventListener('click', function(){
+      model.passiveYield = Number(b.dataset.v);
+      $('dPassive').value = b.dataset.v;
+      markChips('passiveChips', b.dataset.v);
+      render();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#isaSeg button'), function(b){
+    b.addEventListener('click', function(){
+      model.isaLimit = Number(b.dataset.v);
+      Array.prototype.forEach.call(document.querySelectorAll('#isaSeg button'), function(x){ x.classList.toggle('on', x === b); });
+      render();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#penSeg button'), function(b){
+    b.addEventListener('click', function(){
+      model.penRate = Number(b.dataset.v);
+      Array.prototype.forEach.call(document.querySelectorAll('#penSeg button'), function(x){ x.classList.toggle('on', x === b); });
+      render();
+    });
+  });
+
+  // summary arrow toggle text
+  document.querySelector('details.model').addEventListener('toggle', function(){
+    this.querySelector('.arrow').textContent = this.open ? '닫기 ▴' : '열기 ▾';
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

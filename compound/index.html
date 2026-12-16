@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0F">
+<title>당버지 복리 · 72법칙 · 적립식 계산기</title>
+<meta name="description" content="초기 투자금과 매월 적립금, 연 수익률, 기간을 넣으면 최종 자산·총 원금·순수 복리 수익·72법칙·연도별 자산 성장을 즉시 계산하는 무료 웹 계산기">
+<meta property="og:title" content="당버지 복리 · 72법칙 · 적립식 계산기">
+<meta property="og:description" content="단리로 모으면 10년 뒤에도 제자리다. 복리 숫자부터 찍어봐라 — 복리·72법칙·적립식 시뮬레이터">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bibae371-ui.github.io/compound/">
+<link rel="canonical" href="https://bibae371-ui.github.io/compound/">
+<style>
+:root{
+  --bg:#0B0B0F; --panel:#15151D; --panel2:#1C1C27; --line:#2C2C3A;
+  --text:#F5F5F6; --muted:#A6A6B2; --green:#22C55E; --green2:#4ADE80;
+  --red:#EF4444; --red2:#F87171; --gold:#F5C451; --gold2:#FDE08A;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(1100px 460px at 50% -180px, rgba(34,197,94,.10), transparent 60%), var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;line-height:1.55;font-size:16px;word-break:keep-all}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 56px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0 2px;background:#0E0E15;border:1px solid var(--line);border-radius:14px;padding:5px;position:sticky;top:8px;z-index:20}
+.tabs a{text-decoration:none;text-align:center;font-size:14px;font-weight:900;color:var(--muted);padding:10px 4px;border-radius:10px;letter-spacing:-.2px}
+.tabs a.on{background:var(--green);color:#04140a}
+header{padding:18px 0 8px}
+.brand{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--gold);font-weight:900;letter-spacing:.3px;border:1px solid rgba(245,196,81,.35);background:rgba(245,196,81,.07);padding:4px 10px;border-radius:999px}
+.brand .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+h1{font-size:26px;line-height:1.28;margin:12px 0 12px;font-weight:900;letter-spacing:-.7px}
+.savage{border-left:4px solid var(--green);background:linear-gradient(90deg,rgba(34,197,94,.16),rgba(34,197,94,0) 85%);padding:13px 14px;border-radius:0 12px 12px 0;font-size:18px;font-weight:800;line-height:1.45}
+.savage b{color:var(--green2)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px 16px;margin-top:14px}
+.sec-head{display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.sec-num{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:9px;background:var(--gold);color:#181300;font-weight:900;font-size:15px;padding:0 7px}
+.sec-title{font-size:19px;font-weight:900;letter-spacing:-.3px}
+.sec-desc{font-size:14px;color:var(--muted);margin:4px 0 8px;line-height:1.5}
+label.fld{display:block;font-size:14px;font-weight:800;color:#C9C9D4;margin:14px 0 7px}
+.unit-wrap{position:relative}
+.unit-wrap input{padding-right:54px}
+.unit{position:absolute;right:15px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;font-weight:800;pointer-events:none}
+input[type=text],input[type=number]{width:100%;height:56px;border-radius:14px;border:1px solid var(--line);background:#0D0D14;color:var(--text);font-size:20px;font-weight:800;padding:0 15px;outline:none;font-variant-numeric:tabular-nums}
+input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.sub-val{font-size:13px;color:var(--muted);margin-top:6px;min-height:18px;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:9px 15px;font-size:15px;font-weight:800;cursor:pointer;min-height:44px;line-height:1.2}
+.chip:active{transform:scale(.97)}
+.chip.on{background:var(--green);border-color:var(--green);color:#04140a}
+.chip.gold.on{background:var(--gold);border-color:var(--gold);color:#181300}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.range{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0}
+.range::-webkit-slider-runnable-track{height:9px;border-radius:99px;background:linear-gradient(90deg,#15803D,var(--green2) 50%,var(--gold))}
+.range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:5px solid var(--green);margin-top:-10.5px;box-shadow:0 2px 10px rgba(0,0,0,.6)}
+.range::-moz-range-track{height:9px;border-radius:99px;background:linear-gradient(90deg,#15803D,var(--green2) 50%,var(--gold))}
+.range::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:5px solid var(--green)}
+.range-head{display:flex;justify-content:space-between;align-items:baseline}
+.range-val{font-size:24px;font-weight:900;color:var(--green2);font-variant-numeric:tabular-nums}
+.green-t{color:var(--green2)} .gold-t{color:var(--gold)} .red-t{color:var(--red2)} .muted-t{color:var(--muted)}
+
+.hero{background:linear-gradient(160deg,#12271b,#14141c 70%);border:1px solid rgba(34,197,94,.4);border-radius:18px;padding:18px 16px;text-align:center;margin-top:14px}
+.hero-label{font-size:14px;font-weight:800;color:#86EFAC}
+.hero-value{font-size:clamp(32px,10.5vw,44px);font-weight:900;letter-spacing:-1.2px;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums;color:var(--green2)}
+.hero-sub{font-size:13.5px;color:var(--muted);font-weight:700;margin-top:4px}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.mini{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px 13px 12px;min-width:0}
+.mini .l{font-size:12.5px;color:var(--muted);font-weight:800}
+.mini .v{font-size:clamp(20px,6vw,24px);font-weight:900;letter-spacing:-.5px;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.2}
+.mini .s{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:3px;line-height:1.4}
+.comment{margin-top:14px;background:rgba(245,196,81,.09);border:1px solid rgba(245,196,81,.32);border-radius:14px;padding:14px 15px;font-size:16px;font-weight:800;line-height:1.55;color:#FDE68A}
+.comment.green{background:rgba(34,197,94,.09);border-color:rgba(34,197,94,.32);color:#86EFAC}
+
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;font-weight:800;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.legend .p i{background:var(--gold)} .legend .p{color:var(--gold)}
+.legend .g i{background:var(--green2)} .legend .g{color:var(--green2)}
+.yr-list{margin-top:10px}
+.yr-row{display:grid;grid-template-columns:46px 1fr 106px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid rgba(44,44,58,.45)}
+.yr-label{font-size:13.5px;font-weight:900;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.yr-bar{height:15px;border-radius:99px;overflow:hidden;background:#0D0D14;display:flex;border:1px solid var(--line)}
+.yr-p{background:linear-gradient(90deg,#B8932E,var(--gold));height:100%}
+.yr-g{background:linear-gradient(90deg,#15803D,var(--green2));height:100%}
+.yr-total{font-size:13.5px;font-weight:900;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.yr-row.on{background:rgba(34,197,94,.08);border-radius:8px;padding-left:4px;padding-right:4px}
+.yr-row.on .yr-label,.yr-row.on .yr-total{color:var(--green2)}
+.cross-line{margin-top:10px;font-size:14.5px;font-weight:900;color:var(--green2);line-height:1.45}
+
+table.rec{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+table.rec th{font-size:13px;color:var(--muted);font-weight:800;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+table.rec th:first-child,table.rec td:first-child{text-align:left}
+table.rec td{padding:11px 6px;font-size:16.5px;font-weight:900;text-align:right;border-bottom:1px solid rgba(44,44,58,.55)}
+table.rec td:first-child{color:var(--gold)}
+.note{font-size:13px;color:var(--muted);line-height:1.5;margin-top:10px}
+.cta{display:grid;gap:10px;margin-top:14px}
+.cta a{text-decoration:none;display:block;border-radius:16px;padding:16px 18px;font-weight:900;border:1px solid var(--line)}
+.cta-kakao{background:linear-gradient(135deg,#FEE500,#FFD43B);color:#1A1A00}
+.cta-kakao .t{font-size:18px;line-height:1.3}
+.cta-kakao .s{font-size:13.5px;font-weight:800;opacity:.8;margin-top:2px}
+.cta-hotdeal{background:var(--panel2);color:var(--gold);font-size:17px;text-align:center}
+.other{display:grid;gap:10px;margin-top:12px}
+.other a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--text);font-weight:900;font-size:16px;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:#111119}
+.other a span{color:var(--gold);font-size:18px}
+.disclaimer{margin-top:20px;font-size:13px;color:#7A7A88;line-height:1.5;text-align:center}
+@media (max-width:340px){.mini-grid{grid-template-columns:1fr}.yr-row{grid-template-columns:42px 1fr 92px}.yr-total{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="tabs" aria-label="계산기 3종">
+  <a href="/mdd/">MDD·물타기</a>
+  <a href="/dividend/">월배당</a>
+  <a class="on" href="/compound/" aria-current="page">복리</a>
+</nav>
+
+<header>
+  <div class="brand"><span class="dot"></span>당버지 계산기 ③ · 복리</div>
+  <h1>당버지 복리 · 72법칙 · 적립식 계산기</h1>
+  <div class="savage">"단리로 모으면 10년 뒤에도 제자리다. <b>복리 숫자부터 찍어봐라</b>"</div>
+</header>
+
+<section id="secInput">
+  <div class="sec-head"><span class="sec-num">1</span><span class="sec-title">투자 조건 입력</span></div>
+  <div class="sec-desc">초기 투자금 + 매월 적립금 + 연 수익률 + 기간, 네 개만 넣으면 끝</div>
+
+  <label class="fld" for="cPrincipal">초기 투자금</label>
+  <div class="unit-wrap"><input id="cPrincipal" type="text" inputmode="numeric" value="1,000" aria-label="초기 투자금 만원"><span class="unit">만원</span></div>
+  <div class="chips" id="principalChips">
+    <button type="button" class="chip gold" data-v="0">0</button>
+    <button type="button" class="chip gold" data-v="100">100만</button>
+    <button type="button" class="chip gold on" data-v="1000">1,000만</button>
+    <button type="button" class="chip gold" data-v="5000">5,000만</button>
+    <button type="button" class="chip gold" data-v="10000">1억</button>
+  </div>
+  <div class="sub-val" id="cPrincipalSub">= 10,000,000원</div>
+
+  <label class="fld" for="cMonthly">매월 추가 적립금</label>
+  <div class="unit-wrap"><input id="cMonthly" type="text" inputmode="numeric" value="50" aria-label="매월 추가 적립금 만원"><span class="unit">만원</span></div>
+  <div class="chips" id="monthlyChips">
+    <button type="button" class="chip gold" data-v="0">0</button>
+    <button type="button" class="chip gold" data-v="30">30만</button>
+    <button type="button" class="chip gold on" data-v="50">50만</button>
+    <button type="button" class="chip gold" data-v="100">100만</button>
+    <button type="button" class="chip gold" data-v="200">200만</button>
+  </div>
+  <div class="sub-val" id="cMonthlySub">= 월 500,000원</div>
+
+  <label class="fld" for="cRate">연 예상 수익률</label>
+  <div class="unit-wrap"><input id="cRate" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="10" aria-label="연 예상 수익률 퍼센트"><span class="unit">%</span></div>
+  <div class="chips" id="rateChips">
+    <button type="button" class="chip" data-v="5">5% 예적금</button>
+    <button type="button" class="chip on" data-v="10">10% S&amp;P500</button>
+    <button type="button" class="chip" data-v="15">15% 나스닥</button>
+    <button type="button" class="chip" data-v="25">25% 크립토</button>
+  </div>
+  <div class="sub-val">기대수익률은 가정일 뿐 보장이 아니다 — 세후·수수료·세금은 빼고 단순 복리로만 계산</div>
+
+  <label class="fld" for="cYears">투자 기간</label>
+  <div class="range-head"><span></span><span class="range-val" id="yearsLabel">20년</span></div>
+  <input type="range" class="range" id="cYears" min="1" max="30" step="1" value="20" aria-label="투자 기간 년">
+  <div class="chips" id="yearChips">
+    <button type="button" class="chip" data-v="5">5년</button>
+    <button type="button" class="chip" data-v="10">10년</button>
+    <button type="button" class="chip on" data-v="20">20년</button>
+    <button type="button" class="chip" data-v="30">30년</button>
+  </div>
+</section>
+
+<section id="secResult">
+  <div class="sec-head"><span class="sec-num">2</span><span class="sec-title">복리 계산 결과</span></div>
+  <div class="hero">
+    <div class="hero-label" id="heroLabel">20년 후 최종 자산</div>
+    <div class="hero-value" id="outFinal">4억 2,637만원</div>
+    <div class="hero-sub" id="outHeroSub">연 10% 복리 · 매월 말 적립 기준</div>
+  </div>
+
+  <div class="mini-grid">
+    <div class="mini"><div class="l">총 납입 원금</div><div class="v" id="outPaid">1억 3,000만원</div><div class="s" id="outPaidSub">초기 1,000만 + 월 50만 × 240개월</div></div>
+    <div class="mini"><div class="l">순수 복리 수익</div><div class="v green-t" id="outProfit">2억 9,637만원</div><div class="s" id="outProfitSub">최종 자산의 69.5%</div></div>
+    <div class="mini"><div class="l">72법칙 · 원금 2배</div><div class="v gold-t" id="out72">7.2년</div><div class="s" id="out72Sub">72 ÷ 10 = 7.2년 · 실제 7.3년</div></div>
+    <div class="mini"><div class="l">수익 &gt; 원금 역전</div><div class="v green-t" id="outCross">12년차</div><div class="s" id="outCrossSub">이 해부터 복리 수익이 총 원금을 넘는다</div></div>
+  </div>
+
+  <div class="comment" id="outComment"></div>
+</section>
+
+<section id="secChart">
+  <div class="sec-head"><span class="sec-num">3</span><span class="sec-title">연도별 자산 성장 — 원금 vs 복리</span></div>
+  <div class="sec-desc">노란색은 내가 넣은 원금, 초록색은 복리가 불려준 수익. 초록이 노란을 삼키는 해가 진짜 복리 시작점이다</div>
+  <div class="legend"><span class="p"><i></i>원금</span><span class="g"><i></i>복리 수익</span></div>
+  <div class="yr-list" id="yrList"></div>
+  <div class="cross-line" id="crossLine"></div>
+</section>
+
+<section id="sec72">
+  <div class="sec-head"><span class="sec-num">4</span><span class="sec-title">72법칙 치트키</span></div>
+  <div class="sec-desc">원금이 두 배 되는 기간 = 72 ÷ 연 수익률(%). 외울 것도 없다</div>
+  <table class="rec" id="ruleTable">
+    <thead><tr><th>연 수익률</th><th>72법칙 (2배)</th><th>실제 2배</th><th>4배</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="note">72법칙은 어림값이다 — 4배는 144 ÷ 수익률, 8배는 216 ÷ 수익률로 계산하면 된다</div>
+</section>
+
+<div class="cta">
+  <a class="cta-kakao" href="https://open.kakao.com/o/gYlIL30i" target="_blank" rel="noopener">
+    <div class="t">💬 오픈카톡방 들어가기</div>
+    <div class="s">매일 100명 넘게 챙겨가는 현금·꿀통 단톡방</div>
+  </a>
+  <a class="cta-hotdeal" href="https://bibae371-ui.github.io/hotdeal/" target="_blank" rel="noopener">🔥 실시간 핫딜 구경하기 →</a>
+</div>
+
+<section>
+  <div class="sec-title" style="font-size:17px">다른 계산기로 바로 가기</div>
+  <div class="other">
+    <a href="/mdd/">① MDD · 원금복구 · 물타기 계산기 <span>→</span></a>
+    <a href="/dividend/">② 월배당 ETF 배분 · 건보료 계산기 <span>→</span></a>
+  </div>
+</section>
+
+<div class="disclaimer">본 계산기는 시뮬레이션 도구이며 투자 판단과 책임은 본인에게 있습니다</div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var parseNum = function(v){
+    var n = Number(String(v == null ? '' : v).replace(/[^0-9.]/g, ''));
+    return isFinite(n) ? n : 0;
+  };
+  var fmtInt = function(n){ return Math.round(n).toLocaleString('ko-KR'); };
+  var reComma = function(v){
+    var raw = String(v == null ? '' : v).replace(/[^0-9]/g, '');
+    return raw ? Number(raw).toLocaleString('ko-KR') : '';
+  };
+  var fmtWonCompact = function(won){
+    won = Math.round(won || 0);
+    var neg = won < 0, a = Math.abs(won);
+    var s;
+    if (a >= 100000000) {
+      var eok = Math.floor(a / 100000000);
+      var man = Math.round((a % 100000000) / 10000);
+      if (man >= 10000) { eok += 1; man -= 10000; }
+      s = man > 0 ? eok + '억 ' + man.toLocaleString('ko-KR') + '만원' : eok + '억원';
+    } else if (a >= 10000) {
+      s = Math.round(a / 10000).toLocaleString('ko-KR') + '만원';
+    } else {
+      s = a.toLocaleString('ko-KR') + '원';
+    }
+    return (neg ? '-' : '') + s;
+  };
+  var fmtWon = function(won){ return Math.round(won || 0).toLocaleString('ko-KR') + '원'; };
+
+  /* ===== CORE START ===== */
+  function calcCompound(o){
+    var principal = Math.max(0, o.principal || 0);
+    var monthly = Math.max(0, o.monthly || 0);
+    var ratePct = Math.max(0, o.ratePct || 0);
+    var years = Math.max(0, Math.round(o.years || 0));
+    var r = ratePct / 100;
+    var rm = r > 0 ? Math.pow(1 + r, 1 / 12) - 1 : 0;
+    var n = years * 12;
+    var bal = principal, paid = principal;
+    var series = [{ year: 0, paid: principal, balance: principal }];
+    for (var m = 1; m <= n; m++) {
+      bal = bal * (1 + rm) + monthly;
+      paid += monthly;
+      if (m % 12 === 0) series.push({ year: m / 12, paid: paid, balance: bal });
+    }
+    var profit = bal - paid;
+    var profitShare = bal > 0 ? profit / bal * 100 : 0;
+    var doubleRule = ratePct > 0 ? 72 / ratePct : Infinity;
+    var doubleActual = ratePct > 0 ? Math.log(2) / Math.log(1 + r) : Infinity;
+    var crossoverYear = null;
+    for (var k = 0; k < series.length; k++) {
+      var p = series[k];
+      if (p.year > 0 && (p.balance - p.paid) > p.paid) { crossoverYear = p.year; break; }
+    }
+    return { finalBalance: bal, totalPaid: paid, profit: profit, profitShare: profitShare, doubleRule: doubleRule, doubleActual: doubleActual, series: series, crossoverYear: crossoverYear, years: years, ratePct: ratePct, principal: principal, monthly: monthly };
+  }
+  function compoundComment(c){
+    if (!(c.finalBalance > 0)) return { text: '초기 투자금이나 매월 적립금을 넣어라', tone: 'neutral' };
+    if (c.ratePct <= 0) return { text: '수익률 0%면 30년을 굴려도 원금 그대로다. 복리는 수익률이 붙어야 시작된다', tone: 'neutral' };
+    if (c.profitShare >= 60) return { text: c.years + '년 뒤 최종 자산의 ' + c.profitShare.toFixed(0) + '%가 복리가 불려준 돈이다. 원금보다 수익이 더 크다 — 이게 부의 가속이다', tone: 'green' };
+    if (c.crossoverYear == null) return { text: c.years + '년 안에는 원금이 수익보다 크다. 기간을 늘려라 — 복리는 뒤로 갈수록 미친 듯이 불어난다', tone: 'neutral' };
+    return { text: c.crossoverYear + '년차에 복리 수익이 원금을 넘어선다. 그때부터 계좌가 알아서 돈을 벌어준다 — 참고 멈추면 끝이다', tone: 'green' };
+  }
+  function rule72Rows(){
+    var rates = [5, 10, 15, 25];
+    var rows = [];
+    for (var i = 0; i < rates.length; i++) {
+      var r = rates[i] / 100;
+      rows.push({ rate: rates[i], rule: 72 / rates[i], actual: Math.log(2) / Math.log(1 + r), quadruple: 144 / rates[i] });
+    }
+    return rows;
+  }
+  /* ===== CORE END ===== */
+
+  function markChips(containerId, value){
+    Array.prototype.forEach.call(document.querySelectorAll('#' + containerId + ' .chip'), function(b){
+      b.classList.toggle('on', Number(b.dataset.v) === Number(value));
+    });
+  }
+
+  function readInputs(){
+    return {
+      principal: parseNum($('cPrincipal').value) * 10000,
+      monthly: parseNum($('cMonthly').value) * 10000,
+      ratePct: Math.max(0, Math.min(100, parseNum($('cRate').value))),
+      years: Math.max(1, Math.min(30, Math.round(parseNum($('cYears').value) || 1)))
+    };
+  }
+
+  function render(){
+    var inp = readInputs();
+    var c = calcCompound(inp);
+
+    $('cPrincipalSub').textContent = '= ' + fmtWon(inp.principal);
+    $('cMonthlySub').textContent = '= 월 ' + fmtWon(inp.monthly);
+    $('yearsLabel').textContent = inp.years + '년';
+
+    $('heroLabel').textContent = inp.years + '년 후 최종 자산';
+    $('outFinal').textContent = fmtWonCompact(c.finalBalance);
+    $('outHeroSub').textContent = '연 ' + inp.ratePct + '% 복리 · 매월 말 적립 기준';
+
+    $('outPaid').textContent = fmtWonCompact(c.totalPaid);
+    $('outPaidSub').textContent = '초기 ' + fmtWonCompact(inp.principal) + ' + 월 ' + fmtWonCompact(inp.monthly) + ' × ' + (inp.years * 12) + '개월';
+    $('outProfit').textContent = fmtWonCompact(c.profit);
+    $('outProfitSub').textContent = '최종 자산의 ' + c.profitShare.toFixed(1) + '%';
+    if (inp.ratePct > 0) {
+      $('out72').textContent = c.doubleRule.toFixed(1) + '년';
+      $('out72Sub').textContent = '72 ÷ ' + inp.ratePct + ' = ' + c.doubleRule.toFixed(1) + '년 · 실제 ' + c.doubleActual.toFixed(1) + '년';
+    } else {
+      $('out72').textContent = '—';
+      $('out72Sub').textContent = '수익률 0%면 원금이 불어나지 않는다';
+    }
+    if (c.crossoverYear != null) {
+      $('outCross').textContent = c.crossoverYear + '년차';
+      $('outCrossSub').textContent = '이 해부터 복리 수익이 총 원금을 넘는다';
+    } else if (c.finalBalance > 0) {
+      $('outCross').textContent = inp.years + '년 내 없음';
+      $('outCrossSub').textContent = '기간을 늘리면 수익이 원금을 넘어선다';
+    } else {
+      $('outCross').textContent = '—';
+      $('outCrossSub').textContent = '금액을 입력해라';
+    }
+
+    var cm = compoundComment(c);
+    $('outComment').textContent = cm.text;
+    $('outComment').className = 'comment' + (cm.tone === 'green' ? ' green' : '');
+
+    // 연도별 성장 막대
+    var list = $('yrList');
+    list.innerHTML = '';
+    var maxBal = c.series[c.series.length - 1].balance || 1;
+    for (var i = 1; i < c.series.length; i++) {
+      var p = c.series[i];
+      var paidW = Math.max(0, Math.min(100, p.paid / maxBal * 100));
+      var profitW = Math.max(0, Math.min(100 - paidW, (p.balance - p.paid) / maxBal * 100));
+      var row = document.createElement('div');
+      row.className = 'yr-row' + (c.crossoverYear === p.year ? ' on' : '');
+      row.innerHTML = '<div class="yr-label">' + p.year + '년</div>' +
+        '<div class="yr-bar"><div class="yr-p" style="width:' + paidW.toFixed(2) + '%"></div><div class="yr-g" style="width:' + profitW.toFixed(2) + '%"></div></div>' +
+        '<div class="yr-total">' + fmtWonCompact(p.balance) + '</div>';
+      list.appendChild(row);
+    }
+    if (c.crossoverYear != null) {
+      $('crossLine').textContent = '👉 ' + c.crossoverYear + '년차부터 복리 수익 > 원금 — 여기서부터 돈이 알아서 불어난다';
+    } else if (c.finalBalance > 0) {
+      $('crossLine').textContent = '';
+    } else {
+      $('crossLine').textContent = '';
+    }
+
+    // 72법칙 표
+    var tbody = document.querySelector('#ruleTable tbody');
+    if (!tbody.dataset.built) {
+      rule72Rows().forEach(function(rr){
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + rr.rate + '%</td><td>' + rr.rule.toFixed(1) + '년</td><td>' + rr.actual.toFixed(1) + '년</td><td>' + rr.quadruple.toFixed(1) + '년</td>';
+        tbody.appendChild(tr);
+      });
+      tbody.dataset.built = '1';
+    }
+  }
+
+  // bindings
+  ['cPrincipal','cMonthly'].forEach(function(id){
+    $(id).addEventListener('input', function(){
+      this.value = reComma(this.value);
+      if (id === 'cPrincipal') markChips('principalChips', parseNum(this.value));
+      if (id === 'cMonthly') markChips('monthlyChips', parseNum(this.value));
+      render();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#principalChips .chip'), function(b){
+    b.addEventListener('click', function(){
+      $('cPrincipal').value = Number(b.dataset.v).toLocaleString('ko-KR');
+      markChips('principalChips', b.dataset.v);
+      render();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#monthlyChips .chip'), function(b){
+    b.addEventListener('click', function(){
+      $('cMonthly').value = Number(b.dataset.v).toLocaleString('ko-KR');
+      markChips('monthlyChips', b.dataset.v);
+      render();
+    });
+  });
+  $('cRate').addEventListener('input', function(){
+    var v = Math.max(0, Math.min(100, parseNum(this.value)));
+    markChips('rateChips', v);
+    render();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#rateChips .chip'), function(b){
+    b.addEventListener('click', function(){
+      $('cRate').value = b.dataset.v;
+      markChips('rateChips', b.dataset.v);
+      render();
+    });
+  });
+  $('cYears').addEventListener('input', function(){
+    markChips('yearChips', this.value);
+    render();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#yearChips .chip'), function(b){
+    b.addEventListener('click', function(){
+      $('cYears').value = b.dataset.v;
+      markChips('yearChips', b.dataset.v);
+      render();
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
